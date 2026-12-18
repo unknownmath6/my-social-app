@@ -1,140 +1,131 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenVibe - Next-Gen Social</title>
+    <title>VibeGram</title>
     <script src="https://tailwindcss.com"></script>
+    <link href="https://cloudflare.com" rel="stylesheet">
     <style>
-        body { background-color: #09090b; color: #fafafa; font-family: sans-serif; }
-        .glass { background: rgba(24, 24, 27, 0.8); backdrop-filter: blur(10px); }
+        body { background-color: #000; color: #fff; font-family: sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .story-ring { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
     </style>
 </head>
-<body class="max-w-md mx-auto min-h-screen border-x border-zinc-800 pb-20">
+<body class="max-w-md mx-auto min-h-screen border-x border-zinc-900 pb-16 select-none">
 
-    <!-- Top Header -->
-    <header class="sticky top-0 z-50 glass border-b border-zinc-800 p-4 flex justify-between items-center">
-        <h1 class="text-2xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 bg-clip-text text-transparent">
-            GenVibe ⚡
-        </h1>
-        <span class="text-xs bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full">Gen-Z Only</span>
+    <header class="sticky top-0 z-50 bg-black/90 backdrop-blur-md border-b border-zinc-900 px-4 py-3 flex justify-between items-center">
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-500 to-amber-500 bg-clip-text text-transparent">VibeGram</h1>
+        <div class="flex items-center gap-5 text-xl">
+            <button onclick="openModal()"><i class="fa-regular fa-square-plus"></i></button>
+            <button onclick="alert('No new notifications!')"><i class="fa-regular fa-heart"></i></button>
+            <button onclick="alert('Messages coming soon!')"><i class="fa-regular fa-paper-plane"></i></button>
+        </div>
     </header>
 
-    <!-- Stories Section -->
-    <div class="flex gap-4 overflow-x-auto p-4 border-b border-zinc-800 no-scrollbar">
-        <div class="flex flex-col items-center shrink-0">
-            <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-yellow-400 to-fuchsia-600">
-                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900">
+    <div class="flex gap-4 overflow-x-auto px-4 py-3 border-b border-zinc-900 no-scrollbar">
+        <div class="flex flex-col items-center shrink-0 cursor-pointer" onclick="openModal()">
+            <div class="relative w-16 h-16">
+                <img src="https://dicebear.com" class="w-16 h-16 rounded-full bg-zinc-800 border-2 border-black">
+                <span class="absolute bottom-0 right-0 bg-blue-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs border-2 border-black">+</span>
             </div>
-            <span class="text-xs mt-1 text-zinc-400">आपकी स्टोरी</span>
+            <span class="text-xs mt-1 text-zinc-400">Your Story</span>
         </div>
         <div class="flex flex-col items-center shrink-0">
-            <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-purple-500 to-cyan-400">
-                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900">
+            <div class="w-16 h-16 rounded-full p-0.5 story-ring">
+                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900 border-2 border-black">
             </div>
-            <span class="text-xs mt-1 text-zinc-400">riya_vibes</span>
+            <span class="text-xs mt-1 text-zinc-300">alex_k</span>
         </div>
         <div class="flex flex-col items-center shrink-0">
-            <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-pink-500 to-orange-400">
-                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900">
+            <div class="w-16 h-16 rounded-full p-0.5 story-ring">
+                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900 border-2 border-black">
             </div>
-            <span class="text-xs mt-1 text-zinc-400">kabir.x</span>
+            <span class="text-xs mt-1 text-zinc-300">mia.vibes</span>
         </div>
     </div>
 
-    <!-- Create New Post Box -->
-    <div class="p-4 border-b border-zinc-800 bg-zinc-900/40">
-        <textarea id="postText" rows="2" placeholder="आज क्या वाइब है? यहाँ लिखें..." 
-            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm focus:outline-none focus:border-purple-500"></textarea>
-        <input id="postImage" type="text" placeholder="फोटो का लिंक पेस्ट करें (Optional)" 
-            class="w-full mt-2 bg-zinc-900 border border-zinc-700 rounded-xl p-2 text-xs focus:outline-none focus:border-purple-500">
-        <button onclick="addPost()" 
-            class="mt-3 w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 font-bold py-2 rounded-xl text-sm transition">
-            पोस्ट शेयर करें 🚀
-        </button>
+    <main id="feed" class="divide-y divide-zinc-900"></main>
+
+    <div id="uploadModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-5">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-lg">New Post</h2>
+                <button onclick="closeModal()" class="text-zinc-400 text-2xl">&times;</button>
+            </div>
+            <label class="block w-full border-2 border-dashed border-zinc-700 rounded-xl p-6 text-center cursor-pointer mb-3">
+                <i class="fa-regular fa-image text-3xl text-zinc-400 mb-2"></i>
+                <p class="text-sm text-zinc-300" id="fileLabel">Select photo from gallery</p>
+                <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="previewFile()">
+            </label>
+            <img id="imagePreview" class="hidden w-full max-h-48 object-cover rounded-xl mb-3">
+            <textarea id="captionInput" rows="2" placeholder="Write a caption..." class="w-full bg-black border border-zinc-800 rounded-xl p-3 text-sm mb-3"></textarea>
+            <button onclick="publishPost()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 font-bold py-2.5 rounded-xl text-sm">Share</button>
+        </div>
     </div>
 
-    <!-- Feed Section -->
-    <div id="feed" class="divide-y divide-zinc-800"></div>
-
-    <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 w-full max-w-md glass border-t border-zinc-800 flex justify-around py-3 text-xl">
-        <button>🏠</button>
-        <button>🔍</button>
-        <button onclick="document.getElementById('postText').focus()">➕</button>
-        <button>🔥</button>
-        <button>👤</button>
+    <nav class="fixed bottom-0 w-full max-w-md bg-black border-t border-zinc-900 flex justify-around items-center py-3 text-xl z-40">
+        <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-house"></i></button>
+        <button onclick="alert('Explore coming soon!')" class="text-zinc-400"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button onclick="openModal()" class="text-zinc-400"><i class="fa-regular fa-square-plus text-2xl"></i></button>
+        <button onclick="alert('Reels coming soon!')" class="text-zinc-400"><i class="fa-solid fa-clapperboard"></i></button>
+        <button onclick="alert('Profile: @founder')" class="text-zinc-400"><i class="fa-regular fa-user"></i></button>
     </nav>
 
     <script>
         let posts = [
-            {
-                user: "riya_vibes",
-                avatar: "https://dicebear.com",
-                text: "फाइनली एक ऐसी जगह जहाँ कोई फालतू ज्ञान देने वाला नहीं है! सिर्फ रियल वाइब्स ✨🔥",
-                img: "https://unsplash.com",
-                likes: 42,
-                liked: false
-            },
-            {
-                user: "kabir.x",
-                avatar: "https://dicebear.com",
-                text: "Late night gaming & chill 🎮🎧 कौन-कौन जाग रहा है?",
-                img: "",
-                likes: 19,
-                liked: false
-            }
+            { user: "mia.vibes", loc: "Tokyo", av: "https://dicebear.com", img: "https://picsum.photos", cap: "Pure vibes only ✨🌃", likes: 1248, liked: false, com: ["Awesome! 🔥"] },
+            { user: "alex_k", loc: "LA", av: "https://dicebear.com", img: "https://picsum.photos", cap: "Weekend gaming setup 🎮", likes: 842, liked: false, com: [] }
         ];
-
-        function renderPosts() {
-            const feed = document.getElementById('feed');
-            feed.innerHTML = posts.map((p, index) => `
-                <div class="p-4">
-                    <div class="flex items-center gap-3 mb-3">
-                        <img src="${p.avatar}" class="w-10 h-10 rounded-full bg-zinc-800">
-                        <div>
-                            <p class="font-bold text-sm">${p.user}</p>
-                            <p class="text-xs text-zinc-500">अभी-अभी</p>
+        function render() {
+            document.getElementById('feed').innerHTML = posts.map((p, i) => `
+                <article class="pb-4">
+                    <div class="flex items-center gap-2.5 px-3 py-2.5">
+                        <img src="${p.av}" class="w-9 h-9 rounded-full bg-zinc-800">
+                        <div><p class="text-sm font-semibold">${p.user}</p><p class="text-[11px] text-zinc-400">${p.loc}</p></div>
+                    </div>
+                    <img src="${p.img}" ondblclick="like(${i},true)" class="w-full max-h-[450px] object-cover">
+                    <div class="px-3 pt-3">
+                        <div class="flex gap-4 text-2xl mb-2">
+                            <button onclick="like(${i})" class="${p.liked?'text-red-500':''}"><i class="${p.liked?'fa-solid':'fa-regular'} fa-heart"></i></button>
+                            <button onclick="document.getElementById('c-${i}').focus()"><i class="fa-regular fa-comment"></i></button>
+                        </div>
+                        <p class="text-sm font-semibold mb-1">${p.likes} likes</p>
+                        <p class="text-sm"><span class="font-semibold mr-1.5">${p.user}</span>${p.cap}</p>
+                        <div class="mt-1 space-y-1">${p.com.map(c=>`<p class="text-xs text-zinc-300"><b>user</b> ${c}</p>`).join('')}</div>
+                        <div class="flex gap-2 mt-2 pt-2 border-t border-zinc-900">
+                            <input id="c-${i}" placeholder="Add a comment..." class="bg-transparent text-xs w-full focus:outline-none">
+                            <button onclick="addCom(${i})" class="text-xs text-blue-500 font-semibold">Post</button>
                         </div>
                     </div>
-                    <p class="text-sm text-zinc-200 mb-3">${p.text}</p>
-                    ${p.img ? `<img src="${p.img}" class="w-full rounded-2xl mb-3 border border-zinc-800 object-cover max-h-80">` : ''}
-                    <div class="flex gap-6 text-sm text-zinc-400">
-                        <button onclick="toggleLike(${index})" class="flex items-center gap-1 ${p.liked ? 'text-pink-500 font-bold' : ''}">
-                            ${p.liked ? '❤️' : '🤍'} ${p.likes}
-                        </button>
-                        <button class="flex items-center gap-1">💬 कमेंट</button>
-                        <button class="flex items-center gap-1">🚀 शेयर</button>
-                    </div>
-                </div>
-            `).join('');
+                </article>`).join('');
         }
-
-        function addPost() {
-            const text = document.getElementById('postText').value;
-            const img = document.getElementById('postImage').value;
-            if (!text.trim() && !img.trim()) return alert("कुछ लिखें या फोटो लिंक डालें!");
-            
-            posts.unshift({
-                user: "you_official",
-                avatar: "https://dicebear.com",
-                text: text,
-                img: img,
-                likes: 1,
-                liked: true
-            });
-            document.getElementById('postText').value = '';
-            document.getElementById('postImage').value = '';
-            renderPosts();
+        function like(i, dbl) {
+            if(dbl && posts[i].liked) return;
+            posts[i].liked = !posts[i].liked;
+            posts[i].likes += posts[i].liked ? 1 : -1;
+            render();
         }
-
-        function toggleLike(index) {
-            posts[index].liked = !posts[index].liked;
-            posts[index].likes += posts[index].liked ? 1 : -1;
-            renderPosts();
+        function addCom(i) {
+            let v = document.getElementById('c-'+i).value;
+            if(v.trim()) { posts[i].com.push(v); render(); }
         }
-
-        renderPosts();
+        function openModal() { document.getElementById('uploadModal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('uploadModal').classList.add('hidden'); }
+        let selImg = "";
+        function previewFile() {
+            let f = document.getElementById('imageInput').files[0];
+            if(!f) return;
+            let r = new FileReader();
+            r.onload = e => { selImg = e.target.result; let im = document.getElementById('imagePreview'); im.src = selImg; im.classList.remove('hidden'); document.getElementById('fileLabel').innerText = "Photo ready!"; };
+            r.readAsDataURL(f);
+        }
+        function publishPost() {
+            if(!selImg) return alert("Select a photo first!");
+            posts.unshift({ user: "founder_official", loc: "Global", av: "https://dicebear.com", img: selImg, cap: document.getElementById('captionInput').value || "New vibe ✨", likes: 1, liked: true, com: [] });
+            selImg = ""; document.getElementById('captionInput').value = ""; document.getElementById('imagePreview').classList.add('hidden'); closeModal(); render();
+        }
+        render();
     </script>
 </body>
 </html>
