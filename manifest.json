@@ -7,14 +7,9 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "https://githubusercontent.com",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "https://githubusercontent.com",
+      "src": "/Screenshot_20261125_194310_YouTube.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
