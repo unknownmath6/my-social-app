@@ -49,7 +49,7 @@ nav{position:fixed;bottom:0;width:100%;max-width:480px;background:#000;border-to
 const p1='otbltswiiithgqiarvfm';
 const API='https://'+p1+'.supabase.co/rest/v1/posts';
 const KEY='sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
-const HD={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
+const HD={'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
 let u=localStorage.getItem('vu')||'';
 if(!u){u=prompt("Choose username:")||"user"+Math.floor(Math.random()*999);localStorage.setItem('vu',u)}
 document.getElementById('ub').innerText='@'+u;
@@ -57,7 +57,7 @@ function setU(){let n=prompt("New username:",u);if(n){u=n;localStorage.setItem('
 async function loadP(){
 let f=document.getElementById('feed');
 try{
-let r=await fetch(API+'?select=*&order=created_at.desc',{headers:HD});
+let r=await fetch(API+'?select=*&order=created_at.desc',{headers:{'apikey':KEY}});
 let d=await r.json();
 if(!Array.isArray(d)||!d.length){f.innerHTML='<p style="text-align:center;padding:50px;color:#777">No posts yet! Tap + to share first photo.</p>';return}
 f.innerHTML=d.map(p=>`<div class="post"><div class="p-head"><div class="p-av">${(p.username||'U')[0].toUpperCase()}</div><b>${p.username}</b></div><img src="${p.image_url}" class="p-img"><div class="p-body"><button class="btn" style="color:#ef4444" onclick="likeP(${p.id},${p.likes})">♥</button><div style="font-size:14px;font-weight:bold">${p.likes} likes</div><p style="font-size:14px;margin-top:4px"><b>${p.username}</b> ${p.caption||''}</p></div></div>`).join('');
@@ -71,16 +71,17 @@ function prevF(){
 let f=document.getElementById('ii').files[0];if(!f)return;
 let r=new FileReader();r.onload=e=>{
 let i=new Image();i.onload=()=>{
-let c=document.createElement('canvas'),s=Math.min(700/i.width,1);
+let c=document.createElement('canvas'),s=Math.min(500/i.width,1);
 c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-img=c.toDataURL('image/jpeg',0.7);let p=document.getElementById('ip');p.src=img;p.style.display='block';document.getElementById('fl').innerText="Ready!";
+img=c.toDataURL('image/jpeg',0.6);let p=document.getElementById('ip');p.src=img;p.style.display='block';document.getElementById('fl').innerText="Ready!";
 };i.src=e.target.result};r.readAsDataURL(f);
 }
 async function pubP(){
 if(!img)return alert("Select photo!");
 let b=document.getElementById('sb');b.innerText="Uploading...";b.disabled=true;
-await fetch(API,{method:'POST',headers:HD,body:JSON.stringify({username:u,caption:document.getElementById('ci').value,image_url:img,likes:1})});
-img="";document.getElementById('ci').value="";document.getElementById('ip').style.display='none';b.innerText="Publish Globally";b.disabled=false;closeM();loadP();
+let res=await fetch(API,{method:'POST',headers:HD,body:JSON.stringify({username:u,caption:document.getElementById('ci').value,image_url:img,likes:1})});
+if(!res.ok){let err=await res.text();alert("Upload Error: "+err);b.innerText="Publish Globally";b.disabled=false;return}
+img="";document.getElementById('ci').value="";document.getElementById('ip').style.display='none';document.getElementById('fl').innerText="Select photo from gallery";b.innerText="Publish Globally";b.disabled=false;closeM();loadP();
 }
 loadP();
 </script>
