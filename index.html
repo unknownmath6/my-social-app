@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VibeGram</title>
-    <script src="https://jsdelivr.net"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
         body { background: #000; color: #fff; max-width: 480px; margin: 0 auto; min-height: 100vh; border-left: 1px solid #1f1f23; border-right: 1px solid #1f1f23; padding-bottom: 70px; }
@@ -82,9 +81,9 @@
     </nav>
 
     <script>
-        const sbUrl = 'https://supabase.co';
-        const sbKey = 'sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
-        const db = window.supabase.createClient(sbUrl, sbKey);
+        const API = 'https://' + 'otbltswiiithgqiarvfm.supabase.co/rest/v1/posts';
+        const KEY = 'sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
+        const HEADERS = { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' };
 
         let user = localStorage.getItem('vibe_user') || '';
         if (!user) {
@@ -104,38 +103,39 @@
 
         async function loadPosts() {
             const feed = document.getElementById('feed');
-            const { data, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
-            if (error) {
-                feed.innerHTML = '<div class="empty">Connection error: ' + error.message + '</div>';
-                return;
-            }
-            if (!data || data.length === 0) {
-                feed.innerHTML = '<div class="empty"><p style="font-size:16px; color:#fff; margin-bottom:6px;">No posts yet!</p><p style="font-size:13px;">Tap + at the bottom to share the first photo.</p></div>';
-                return;
-            }
-            feed.innerHTML = data.map(p => `
-                <article class="post">
-                    <div class="post-head">
-                        <div class="post-av">${(p.username || 'U')[0].toUpperCase()}</div>
-                        <div>
-                            <div style="font-size:14px; font-weight:600;">${p.username}</div>
-                            <div style="font-size:11px; color:#71717a;">Global Feed</div>
+            try {
+                const res = await fetch(API + '?select=*&order=created_at.desc', { headers: HEADERS });
+                const data = await res.json();
+                if (!Array.isArray(data) || data.length === 0) {
+                    feed.innerHTML = '<div class="empty"><p style="font-size:16px; color:#fff; margin-bottom:6px;">No posts yet!</p><p style="font-size:13px;">Tap + to share the very first photo.</p></div>';
+                    return;
+                }
+                feed.innerHTML = data.map(p => `
+                    <article class="post">
+                        <div class="post-head">
+                            <div class="post-av">${(p.username || 'U')[0].toUpperCase()}</div>
+                            <div>
+                                <div style="font-size:14px; font-weight:600;">${p.username}</div>
+                                <div style="font-size:11px; color:#71717a;">Global Feed</div>
+                            </div>
                         </div>
-                    </div>
-                    <img src="${p.image_url}" class="post-img" ondblclick="likePost(${p.id}, ${p.likes})">
-                    <div class="post-body">
-                        <div class="actions">
-                            <button class="btn-icon" style="color:#ef4444;" onclick="likePost(${p.id}, ${p.likes})">♥</button>
-                            <button class="btn-icon" onclick="navigator.clipboard.writeText(window.location.href); alert('Link copied!')">↗</button>
+                        <img src="${p.image_url}" class="post-img" ondblclick="likePost(${p.id}, ${p.likes})">
+                        <div class="post-body">
+                            <div class="actions">
+                                <button class="btn-icon" style="color:#ef4444;" onclick="likePost(${p.id}, ${p.likes})">♥</button>
+                                <button class="btn-icon" onclick="navigator.clipboard.writeText(window.location.href); alert('Link copied!')">↗</button>
+                            </div>
+                            <div class="likes">${p.likes} likes</div>
+                            <div class="caption"><b>${p.username}</b> ${p.caption || ''}</div>
                         </div>
-                        <div class="likes">${p.likes} likes</div>
-                        <div class="caption"><b>${p.username}</b> ${p.caption || ''}</div>
-                    </div>
-                </article>`).join('');
+                    </article>`).join('');
+            } catch (e) {
+                feed.innerHTML = '<div class="empty">Error loading feed.</div>';
+            }
         }
 
         async function likePost(id, l) {
-            await db.from('posts').update({ likes: l + 1 }).eq('id', id);
+            await fetch(API + '?id=eq.' + id, { method: 'PATCH', headers: HEADERS, body: JSON.stringify({ likes: l + 1 }) });
             loadPosts();
         }
 
@@ -159,7 +159,3 @@
                     const p = document.getElementById('imagePreview');
                     p.src = imgData;
                     p.style.display = 'block';
-                    document.getElementById('fileLabel').innerText = "Photo ready!";
-                };
-                im.src = e.target.result;
-            };
