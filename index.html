@@ -46,7 +46,8 @@ nav{position:fixed;bottom:0;width:100%;max-width:480px;background:#000;border-to
 </div></div>
 <nav><button class="btn" onclick="loadP()">⌂</button><button class="btn" onclick="openM()">⊕</button><button class="btn" onclick="setU()">☺</button></nav>
 <script>
-const API='https://supabase.co';
+const p1='otbltswiiithgqiarvfm';
+const API='https://'+p1+'.supabase.co/rest/v1/posts';
 const KEY='sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
 const HD={'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json'};
 let u=localStorage.getItem('vu')||'';
@@ -58,7 +59,7 @@ let f=document.getElementById('feed');
 try{
 let r=await fetch(API+'?select=*&order=created_at.desc',{headers:HD});
 let d=await r.json();
-if(!d.length){f.innerHTML='<p style="text-align:center;padding:50px;color:#777">No posts yet! Tap + to share first photo.</p>';return}
+if(!Array.isArray(d)||!d.length){f.innerHTML='<p style="text-align:center;padding:50px;color:#777">No posts yet! Tap + to share first photo.</p>';return}
 f.innerHTML=d.map(p=>`<div class="post"><div class="p-head"><div class="p-av">${(p.username||'U')[0].toUpperCase()}</div><b>${p.username}</b></div><img src="${p.image_url}" class="p-img"><div class="p-body"><button class="btn" style="color:#ef4444" onclick="likeP(${p.id},${p.likes})">♥</button><div style="font-size:14px;font-weight:bold">${p.likes} likes</div><p style="font-size:14px;margin-top:4px"><b>${p.username}</b> ${p.caption||''}</p></div></div>`).join('');
 }catch(e){f.innerHTML='<p style="text-align:center;padding:50px;color:red">Error loading</p>'}
 }
