@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VibeGram</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;border-x:1px solid #222;padding-bottom:70px}
@@ -84,6 +87,7 @@ if(!res.ok){let err=await res.text();alert("Upload Error: "+err);b.innerText="Pu
 img="";document.getElementById('ci').value="";document.getElementById('ip').style.display='none';document.getElementById('fl').innerText="Select photo from gallery";b.innerText="Publish Globally";b.disabled=false;closeM();loadP();
 }
 loadP();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}
 </script>
 </body>
-                                          </html>
+</html>
