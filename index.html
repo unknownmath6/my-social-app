@@ -1,480 +1,93 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NextGen</title>
-  <style>
-    :root {
-      --bg: #000000;
-      --surface: #121212;
-      --border: #262626;
-      --accent: #0095f6;
-      --brand: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-      --text: #ffffff;
-      --muted: #a8a8a8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      padding-bottom: 65px;
-      max-width: 500px;
-      margin: 0 auto;
-      border-left: 1px solid #1a1a1a;
-      border-right: 1px solid #1a1a1a;
-      min-height: 100vh;
-    }
-
-    /* Header */
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 16px;
-      background: rgba(0, 0, 0, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .logo {
-      font-size: 24px;
-      font-weight: 800;
-      background: var(--brand);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: -0.5px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .post-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 20px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    /* Stories Bar */
-    .stories-bar {
-      display: flex;
-      gap: 14px;
-      padding: 12px 14px;
-      overflow-x: auto;
-      border-bottom: 1px solid var(--border);
-      scrollbar-width: none;
-    }
-    .stories-bar::-webkit-scrollbar { display: none; }
-
-    .story-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      min-width: 66px;
-    }
-
-    .story-ring {
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      padding: 2.5px;
-      background: var(--brand);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .story-avatar {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #1e1e1e;
-      border: 2px solid #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 20px;
-      overflow: hidden;
-    }
-
-    .story-name {
-      font-size: 11px;
-      color: var(--muted);
-      max-width: 66px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Upload Modal */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .upload-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 420px;
-      padding: 18px;
-    }
-
-    .upload-card h3 {
-      margin-bottom: 12px;
-      font-size: 17px;
-      text-align: center;
-    }
-
-    .preview-box {
-      width: 100%;
-      height: 220px;
-      background: #1a1a1a;
-      border: 1px dashed #444;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-      overflow: hidden;
-      color: var(--muted);
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .preview-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .upload-card input[type="text"] {
-      width: 100%;
-      padding: 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #1e1e1e;
-      color: #fff;
-      margin-bottom: 12px;
-      outline: none;
-    }
-
-    .modal-btns {
-      display: flex;
-      gap: 10px;
-    }
-
-    .modal-btns button {
-      flex: 1;
-      padding: 10px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-secondary { background: #262626; color: #fff; }
-
-    /* Post Feed */
-    .post {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-
-    .post-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-    }
-
-    .post-user {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--brand);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-      font-size: 14px;
-    }
-
-    .username {
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .verified {
-      color: var(--accent);
-      font-size: 12px;
-      margin-left: 3px;
-    }
-
-    .delete-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .img-container {
-      position: relative;
-      width: 100%;
-      background: #111;
-      overflow: hidden;
-    }
-
-    .post-img {
-      width: 100%;
-      max-height: 480px;
-      object-fit: cover;
-      display: block;
-      user-select: none;
-    }
-
-    .heart-burst {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0);
-      font-size: 80px;
-      pointer-events: none;
-      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
-      opacity: 0;
-    }
-
-    .heart-burst.active {
-      transform: translate(-50%, -50%) scale(1.1);
-      opacity: 1;
-    }
-
-    .post-actions {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 14px 6px;
-      font-size: 22px;
-    }
-
-    .left-actions {
-      display: flex;
-      gap: 16px;
-    }
-
-    .action-icon {
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.15s;
-    }
-    .action-icon:active { transform: scale(1.25); }
-
-    .likes-count {
-      padding: 0 14px;
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-
-    .caption {
-      padding: 0 14px;
-      font-size: 14px;
-      line-height: 1.4;
-      margin-bottom: 6px;
-    }
-
-    /* Comments */
-    .comments-list {
-      padding: 0 14px;
-      font-size: 13.5px;
-      color: #e0e0e0;
-    }
-
-    .comment-item {
-      margin-top: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .quick-comment-box {
-      display: flex;
-      align-items: center;
-      padding: 8px 14px 2px;
-      margin-top: 6px;
-      border-top: 1px solid #181818;
-    }
-
-    .quick-comment-box input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .quick-comment-box button {
-      background: transparent;
-      border: none;
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      padding-left: 10px;
-    }
-
-    /* Search & Profile Views */
-    .view-section { display: none; }
-    .view-section.active { display: block; }
-
-    .search-bar-wrap {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .search-bar-wrap input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: none;
-      background: #1e1e1e;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .profile-header {
-      padding: 20px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .profile-top {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      margin-bottom: 14px;
-    }
-
-    .profile-pic {
-      width: 76px;
-      height: 76px;
-      border-radius: 50%;
-      background: var(--brand);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      font-weight: bold;
-    }
-
-    .profile-stats {
-      display: flex;
-      gap: 24px;
-      text-align: center;
-    }
-
-    .stat-num { font-weight: 700; font-size: 17px; }
-    .stat-label { font-size: 12px; color: var(--muted); }
-
-    .profile-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2px;
-      margin-top: 2px;
-    }
-
-    .profile-grid img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-    }
-
-    /* Story Viewer */
-    .story-viewer {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 300;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px;
-    }
-
-    .story-viewer img {
-      width: 100%;
-      height: 75vh;
-      object-fit: contain;
-      border-radius: 12px;
-    }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 500px;
-      background: rgba(0, 0, 0, 0.95);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 12px 0;
-      font-size: 22px;
-      z-index: 100;
-    }
-
-    .nav-item {
-      cursor: pointer;
-      opacity: 0.6;
-      transition: opacity 0.2s;
-    }
-    .nav-item.active { opacity: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VibeGram</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;border-x:1px solid #222;padding-bottom:70px}
+header{position:sticky;top:0;background:#000;border-bottom:1px solid #222;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800;background:linear-gradient(45deg,#a855f7,#ec4899,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.badge{background:#18181b;border:1px solid #333;color:#fff;padding:5px 12px;border-radius:20px;font-size:12px}
+.stories{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid #222}
+.story{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.ring{width:60px;height:60px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center}
+.av{width:54px;height:54px;border-radius:50%;background:#222;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px}
+.story span{font-size:11px;color:#aaa;margin-top:4px}
+.post{border-bottom:1px solid #222;padding-bottom:16px}
+.p-head{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.p-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(45deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:bold}
+.p-img{width:100%;max-height:450px;object-fit:cover;background:#111}
+.p-body{padding:12px 14px 0}
+.btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;margin-right:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal.open{display:flex}
+.m-box{background:#18181b;border:1px solid #333;border-radius:16px;width:100%;max-width:380px;padding:20px}
+.u-area{display:block;border:2px dashed #444;border-radius:12px;padding:24px;text-align:center;cursor:pointer;margin:12px 0;color:#aaa;font-size:14px}
+textarea{width:100%;background:#000;border:1px solid #333;border-radius:10px;padding:10px;color:#fff;margin-bottom:12px}
+.btn-p{width:100%;background:linear-gradient(45deg,#9333ea,#db2777);border:none;color:#fff;font-weight:bold;padding:12px;border-radius:10px}
+nav{position:fixed;bottom:0;width:100%;max-width:480px;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}
+</style>
 </head>
 <body>
-
-  <!-- Header -->
-  <div class="header">
-    <div class="logo" onclick="switchTab('home')">NextGen</div>
-    <div class="header-actions">
-      <button class="post-btn" onclick="openUploadModal()">+ New Post</button>
-    </div>
-  </div>
-
-  <!-- HOME VIEW -->
+<header><div class="logo">VibeGram</div><button class="badge" onclick="setU()" id="ub">@guest</button></header>
+<div class="stories">
+<div class="story" onclick="openM()"><div class="ring"><div class="av">+</div></div><span>Add Post</span></div>
+<div class="story"><div class="ring"><div class="av">V</div></div><span>vibe_hq</span></div>
+</div>
+<main id="feed"><p style="text-align:center;padding:50px;color:#777">Loading...</p></main>
+<div class="modal" id="mod"><div class="m-box">
+<div style="display:flex;justify-content:space-between"><h3>New Post</h3><button onclick="closeM()" style="background:none;border:none;color:#aaa;font-size:24px">&times;</button></div>
+<label class="u-area"><span id="fl">Select photo from gallery</span><input type="file" id="ii" accept="image/*" style="display:none" onchange="prevF()"></label>
+<img id="ip" style="display:none;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px">
+<textarea id="ci" rows="2" placeholder="Write caption..."></textarea>
+<button class="btn-p" id="sb" onclick="pubP()">Publish Globally</button>
+</div></div>
+<nav><button class="btn" onclick="loadP()">⌂</button><button class="btn" onclick="openM()">⊕</button><button class="btn" onclick="setU()">☺</button></nav>
+<script>
+const p1='otbltswiiithgqiarvfm';
+const API='https://'+p1+'.supabase.co/rest/v1/posts';
+const KEY='sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
+const HD={'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
+let u=localStorage.getItem('vu')||'';
+if(!u){u=prompt("Choose username:")||"user"+Math.floor(Math.random()*999);localStorage.setItem('vu',u)}
+document.getElementById('ub').innerText='@'+u;
+function setU(){let n=prompt("New username:",u);if(n){u=n;localStorage.setItem('vu',u);document.getElementById('ub').innerText='@'+u}}
+async function loadP(){
+let f=document.getElementById('feed');
+try{
+let r=await fetch(API+'?select=*&order=created_at.desc',{headers:{'apikey':KEY}});
+let d=await r.json();
+if(!Array.isArray(d)||!d.length){f.innerHTML='<p style="text-align:center;padding:50px;color:#777">No posts yet! Tap + to share first photo.</p>';return}
+f.innerHTML=d.map(p=>`<div class="post"><div class="p-head"><div class="p-av">${(p.username||'U')[0].toUpperCase()}</div><b>${p.username}</b></div><img src="${p.image_url}" class="p-img"><div class="p-body"><button class="btn" style="color:#ef4444" onclick="likeP(${p.id},${p.likes})">♥</button><div style="font-size:14px;font-weight:bold">${p.likes} likes</div><p style="font-size:14px;margin-top:4px"><b>${p.username}</b> ${p.caption||''}</p></div></div>`).join('');
+}catch(e){f.innerHTML='<p style="text-align:center;padding:50px;color:red">Error loading</p>'}
+}
+async function likeP(id,l){await fetch(API+'?id=eq.'+id,{method:'PATCH',headers:HD,body:JSON.stringify({likes:l+1})});loadP()}
+function openM(){document.getElementById('mod').classList.add('open')}
+function closeM(){document.getElementById('mod').classList.remove('open')}
+let img="";
+function prevF(){
+let f=document.getElementById('ii').files[0];if(!f)return;
+let r=new FileReader();r.onload=e=>{
+let i=new Image();i.onload=()=>{
+let c=document.createElement('canvas'),s=Math.min(500/i.width,1);
+c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+img=c.toDataURL('image/jpeg',0.6);let p=document.getElementById('ip');p.src=img;p.style.display='block';document.getElementById('fl').innerText="Ready!";
+};i.src=e.target.result};r.readAsDataURL(f);
+}
+async function pubP(){
+if(!img)return alert("Select photo!");
+let b=document.getElementById('sb');b.innerText="Uploading...";b.disabled=true;
+let res=await fetch(API,{method:'POST',headers:HD,body:JSON.stringify({username:u,caption:document.getElementById('ci').value,image_url:img,likes:1})});
+if(!res.ok){let err=await res.text();alert("Upload Error: "+err);b.innerText="Publish Globally";b.disabled=false;return}
+img="";document.getElementById('ci').value="";document.getElementById('ip').style.display='none';document.getElementById('fl').innerText="Select photo from gallery";b.innerText="Publish Globally";b.disabled=false;closeM();loadP();
+}
+loadP();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}
+</script>
+</body>
+                                                                           </html>
