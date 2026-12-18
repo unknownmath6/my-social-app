@@ -1,89 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VibeGram</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;border-x:1px solid #222;padding-bottom:70px}
-header{position:sticky;top:0;background:#000;border-bottom:1px solid #222;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:800;background:linear-gradient(45deg,#a855f7,#ec4899,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.badge{background:#18181b;border:1px solid #333;color:#fff;padding:5px 12px;border-radius:20px;font-size:12px}
-.stories{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid #222}
-.story{display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.ring{width:60px;height:60px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center}
-.av{width:54px;height:54px;border-radius:50%;background:#222;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px}
-.story span{font-size:11px;color:#aaa;margin-top:4px}
-.post{border-bottom:1px solid #222;padding-bottom:16px}
-.p-head{display:flex;align-items:center;gap:10px;padding:10px 14px}
-.p-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(45deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:bold}
-.p-img{width:100%;max-height:450px;object-fit:cover;background:#111}
-.p-body{padding:12px 14px 0}
-.btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;margin-right:14px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
-.modal.open{display:flex}
-.m-box{background:#18181b;border:1px solid #333;border-radius:16px;width:100%;max-width:380px;padding:20px}
-.u-area{display:block;border:2px dashed #444;border-radius:12px;padding:24px;text-align:center;cursor:pointer;margin:12px 0;color:#aaa;font-size:14px}
-textarea{width:100%;background:#000;border:1px solid #333;border-radius:10px;padding:10px;color:#fff;margin-bottom:12px}
-.btn-p{width:100%;background:linear-gradient(45deg,#9333ea,#db2777);border:none;color:#fff;font-weight:bold;padding:12px;border-radius:10px}
-nav{position:fixed;bottom:0;width:100%;max-width:480px;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}
-</style>
-</head>
-<body>
-<header><div class="logo">VibeGram</div><button class="badge" onclick="setU()" id="ub">@guest</button></header>
-<div class="stories">
-<div class="story" onclick="openM()"><div class="ring"><div class="av">+</div></div><span>Add Post</span></div>
-<div class="story"><div class="ring"><div class="av">V</div></div><span>vibe_hq</span></div>
-</div>
-<main id="feed"><p style="text-align:center;padding:50px;color:#777">Loading...</p></main>
-<div class="modal" id="mod"><div class="m-box">
-<div style="display:flex;justify-content:space-between"><h3>New Post</h3><button onclick="closeM()" style="background:none;border:none;color:#aaa;font-size:24px">&times;</button></div>
-<label class="u-area"><span id="fl">Select photo from gallery</span><input type="file" id="ii" accept="image/*" style="display:none" onchange="prevF()"></label>
-<img id="ip" style="display:none;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px">
-<textarea id="ci" rows="2" placeholder="Write caption..."></textarea>
-<button class="btn-p" id="sb" onclick="pubP()">Publish Globally</button>
-</div></div>
-<nav><button class="btn" onclick="loadP()">⌂</button><button class="btn" onclick="openM()">⊕</button><button class="btn" onclick="setU()">☺</button></nav>
-<script>
-const p1='otbltswiiithgqiarvfm';
-const API='https://'+p1+'.supabase.co/rest/v1/posts';
-const KEY='sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
-const HD={'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
-let u=localStorage.getItem('vu')||'';
-if(!u){u=prompt("Choose username:")||"user"+Math.floor(Math.random()*999);localStorage.setItem('vu',u)}
-document.getElementById('ub').innerText='@'+u;
-function setU(){let n=prompt("New username:",u);if(n){u=n;localStorage.setItem('vu',u);document.getElementById('ub').innerText='@'+u}}
-async function loadP(){
-let f=document.getElementById('feed');
-try{
-let r=await fetch(API+'?select=*&order=created_at.desc',{headers:{'apikey':KEY}});
-let d=await r.json();
-if(!Array.isArray(d)||!d.length){f.innerHTML='<p style="text-align:center;padding:50px;color:#777">No posts yet! Tap + to share first photo.</p>';return}
-f.innerHTML=d.map(p=>`<div class="post"><div class="p-head"><div class="p-av">${(p.username||'U')[0].toUpperCase()}</div><b>${p.username}</b></div><img src="${p.image_url}" class="p-img"><div class="p-body"><button class="btn" style="color:#ef4444" onclick="likeP(${p.id},${p.likes})">♥</button><div style="font-size:14px;font-weight:bold">${p.likes} likes</div><p style="font-size:14px;margin-top:4px"><b>${p.username}</b> ${p.caption||''}</p></div></div>`).join('');
-}catch(e){f.innerHTML='<p style="text-align:center;padding:50px;color:red">Error loading</p>'}
+{
+  "name": "VibeGram",
+  "short_name": "VibeGram",
+  "description": "Next-Gen Social Media App",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
-async function likeP(id,l){await fetch(API+'?id=eq.'+id,{method:'PATCH',headers:HD,body:JSON.stringify({likes:l+1})});loadP()}
-function openM(){document.getElementById('mod').classList.add('open')}
-function closeM(){document.getElementById('mod').classList.remove('open')}
-let img="";
-function prevF(){
-let f=document.getElementById('ii').files[0];if(!f)return;
-let r=new FileReader();r.onload=e=>{
-let i=new Image();i.onload=()=>{
-let c=document.createElement('canvas'),s=Math.min(500/i.width,1);
-c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-img=c.toDataURL('image/jpeg',0.6);let p=document.getElementById('ip');p.src=img;p.style.display='block';document.getElementById('fl').innerText="Ready!";
-};i.src=e.target.result};r.readAsDataURL(f);
-}
-async function pubP(){
-if(!img)return alert("Select photo!");
-let b=document.getElementById('sb');b.innerText="Uploading...";b.disabled=true;
-let res=await fetch(API,{method:'POST',headers:HD,body:JSON.stringify({username:u,caption:document.getElementById('ci').value,image_url:img,likes:1})});
-if(!res.ok){let err=await res.text();alert("Upload Error: "+err);b.innerText="Publish Globally";b.disabled=false;return}
-img="";document.getElementById('ci').value="";document.getElementById('ip').style.display='none';document.getElementById('fl').innerText="Select photo from gallery";b.innerText="Publish Globally";b.disabled=false;closeM();loadP();
-}
-loadP();
-</script>
-</body>
-</html>
