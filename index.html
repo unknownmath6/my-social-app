@@ -22,7 +22,7 @@
     .post-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
     .user-info { display: flex; align-items: center; gap: 10px; }
     .user-pic { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
-    .post-media { width: 100%; max-height: 480px; object-fit: cover; display: block; }
+    .post-media { width: 100%; max-height: 480px; object-fit: cover; display: block; background: #111; }
     .post-banner { width: 100%; min-height: 260px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; text-align: center; padding: 20px; }
     .post-actions { display: flex; justify-content: space-between; padding: 12px 14px; }
     .icon-btn { background: none; border: none; color: #fff; cursor: pointer; display: flex; align-items: center; }
@@ -87,7 +87,7 @@
       <textarea id="captionInput" rows="3" placeholder="Write a caption..."></textarea>
       <div class="modal-btns">
         <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-        <button class="btn-post" onclick="createPost()">Share</button>
+        <button class="btn-post" id="shareBtn" onclick="createPost()">Share</button>
       </div>
     </div>
   </div>
@@ -98,11 +98,11 @@
         user: "unknownmath6",
         color: "#dc2743",
         bg: "linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045)",
-        textBanner: "NextGen Social App is Live! 🚀",
+        textBanner: "NextGen Social is Live! 🚀",
         image: "https://pexels.com",
         likes: 1240,
         liked: false,
-        caption: "Our new social media app is now live! 🐱❤️ Tap + below to share your own photos."
+        caption: "Cute kitty on NextGen! 🐱❤️ Tap + below to post from your gallery."
       },
       {
         user: "global_creators",
@@ -112,16 +112,24 @@
         image: "",
         likes: 856,
         liked: false,
-        caption: "Double tap to like ❤️ #NextGen #Global"
+        caption: "Double tap any post to like ❤️ #NextGen #Global"
       }
     ];
 
-    var posts = JSON.parse(localStorage.getItem('nextgen_posts_en')) || defaultPosts;
+    var posts = [];
+    try {
+      var saved = localStorage.getItem('nextgen_posts_v4');
+      posts = saved ? JSON.parse(saved) : defaultPosts;
+    } catch (e) {
+      posts = defaultPosts;
+    }
 
     function savePosts() {
       try {
-        localStorage.setItem('nextgen_posts_en', JSON.stringify(posts));
-      } catch (e) {}
+        localStorage.setItem('nextgen_posts_v4', JSON.stringify(posts));
+      } catch (e) {
+        console.log("Storage full");
+      }
     }
 
     function renderFeed() {
@@ -168,31 +176,18 @@
     function createPost() {
       var fileInput = document.getElementById('imageInput');
       var caption = document.getElementById('captionInput').value;
+      var shareBtn = document.getElementById('shareBtn');
+
       if (fileInput.files && fileInput.files[0]) {
+        shareBtn.innerText = "Posting...";
         var reader = new FileReader();
-        reader.onload = function(e) {
-          posts.unshift({
-            user: "unknownmath6",
-            color: "#dc2743",
-            bg: "#111",
-            textBanner: "",
-            image: e.target.result,
-            likes: 1,
-            liked: true,
-            caption: caption || "New post!"
-          });
-          savePosts();
-          renderFeed();
-          closeModal();
-          document.getElementById('captionInput').value = '';
-        };
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        alert("Please select an image first!");
-      }
-    }
-
-    renderFeed();
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
+        reader.onload = function(event) {
+          var img = new Image();
+          img.onload = function() {
+            var canvas = document.createElement('canvas');
+            var maxW = 700;
+            var scale = maxW / img.width;
+            if (scale > 1) scale = 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            var ctx = canvas.getContext('2d');
