@@ -35,12 +35,16 @@
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 200; justify-content: center; align-items: center; padding: 16px; }
     .modal-card { background: #181818; width: 100%; max-width: 420px; padding: 18px; border-radius: 16px; border: 1px solid #333; }
     .modal-card h3 { margin-bottom: 12px; font-size: 18px; }
-    .modal-card input, .modal-card textarea { width: 100%; padding: 10px; margin-bottom: 10px; background: #000; border: 1px solid #333; color: #fff; border-radius: 8px; font-size: 14px; }
+    .modal-card input[type="text"], .modal-card textarea { width: 100%; padding: 10px; margin-bottom: 10px; background: #000; border: 1px solid #333; color: #fff; border-radius: 8px; font-size: 14px; }
+    
+    .gallery-pick-btn { display: block; width: 100%; padding: 12px; margin-bottom: 12px; background: #262626; border: 1px dashed #555; color: #fff; text-align: center; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+    #photoFile { display: none; }
+    #previewImg { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; display: none; }
+
     .btn-row { display: flex; gap: 10px; }
     .btn-row button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
     .btn-blue { background: #0095f6; color: #fff; }
     .btn-gray { background: #333; color: #fff; }
-    #previewImg { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; display: none; }
 
     #commentsBox { max-height: 220px; overflow-y: auto; border-top: 1px solid #2a2a2a; border-bottom: 1px solid #2a2a2a; padding: 8px 0; margin-bottom: 10px; }
     .c-row { padding: 6px 0; font-size: 14px; border-bottom: 1px solid #222; }
@@ -88,7 +92,8 @@
   <div id="uploadModal" class="modal">
     <div class="modal-card">
       <h3>Create New Post</h3>
-      <input type="file" id="photoFile" accept="image/*" onchange="previewSelectedPhoto()" />
+      <label for="photoFile" class="gallery-pick-btn" id="pickLabel">📷 Choose Photo from Gallery</label>
+      <input type="file" id="photoFile" accept="image/*" />
       <img id="previewImg" alt="Preview" />
       <textarea id="photoCaption" rows="2" placeholder="Write a caption..."></textarea>
       <div class="btn-row">
@@ -126,25 +131,26 @@
       '</svg>'
     );
 
-    var initialComments = new Array();
-    initialComments.push({ user: "alex_dev", text: "Great start! Love the dark theme." });
-    initialComments.push({ user: "sophia.vlogs", text: "Gallery upload & comments work smoothly!" });
-
-    var posts = new Array();
-    posts.push({
-      user: "unknownmath6",
-      color: "#dc2743",
-      image: defaultBanner,
-      likes: 120,
-      liked: false,
-      caption: "Our global social app is live! Like, comment, or upload your own photos.",
-      comments: initialComments
-    });
+    var posts = [
+      {
+        user: "unknownmath6",
+        color: "#dc2743",
+        image: defaultBanner,
+        likes: 120,
+        liked: false,
+        caption: "Our global social app is live! Like, comment, or upload your own photos.",
+        comments: [
+          { user: "alex_dev", text: "Great start! Love the dark theme." },
+          { user: "sophia.vlogs", text: "Gallery upload & comments work smoothly!" }
+        ]
+      }
+    ];
 
     var currentPost = null;
+    var selectedImageData = "";
 
     try {
-      var savedData = localStorage.getItem("nextgen_final_v1");
+      var savedData = localStorage.getItem("nextgen_posts_final");
       if (savedData) {
         var parsed = JSON.parse(savedData);
         if (parsed && parsed.length > 0) {
@@ -155,49 +161,35 @@
 
     function saveAll() {
       try {
-        localStorage.setItem("nextgen_final_v1", JSON.stringify(posts));
+        localStorage.setItem("nextgen_posts_final", JSON.stringify(posts));
       } catch (err) {}
     }
 
-    function renderFeed() {
-      var feed = document.getElementById("feed");
-      feed.innerHTML = "";
+    var fileInput = document.getElementById("photoFile");
+    fileInput.addEventListener("change", function() {
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) return;
 
-      posts.forEach(function(p) {
-        if (!p.comments) {
-          p.comments = new Array();
-        }
+      document.getElementById("pickLabel").textContent = "✅ Photo Selected";
+      var objectUrl = URL.createObjectURL(file);
+      var preview = document.getElementById("previewImg");
+      preview.src = objectUrl;
+      preview.style.display = "block";
+      selectedImageData = objectUrl;
 
-        var postDiv = document.createElement("div");
-        postDiv.className = "post";
+      var img = new Image();
+      img.onload = function() {
+        try {
+          var canvas = document.createElement("canvas");
+          var maxW = 600;
+          var scale = img.width > maxW ? (maxW / img.width) : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          var ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedImageData = canvas.toDataURL("image/jpeg", 0.7);
+        } catch (e) {}
+      };
+      img.src = objectUrl;
+    });
 
-        var header = document.createElement("div");
-        header.className = "post-header";
-
-        var pic = document.createElement("div");
-        pic.className = "user-pic";
-        pic.style.background = p.color;
-        pic.textContent = p.user.charAt(0).toUpperCase();
-
-        var name = document.createElement("b");
-        name.textContent = p.user;
-
-        header.appendChild(pic);
-        header.appendChild(name);
-
-        var img = document.createElement("img");
-        img.className = "post-media";
-        img.src = p.image;
-        img.ondblclick = function() { toggleLike(p); };
-
-        var actions = document.createElement("div");
-        actions.className = "post-actions";
-
-        var likeBtn = document.createElement("button");
-        likeBtn.className = "icon-btn";
-        likeBtn.textContent = p.liked ? "❤️" : "🤍";
-        likeBtn.onclick = function() { toggleLike(p); };
-
-        var commentBtn = document.createElement("button");
-        commentBtn.className = "icon-btn";
-        commentBtn.textContent = "💬";
