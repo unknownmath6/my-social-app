@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenVibe - Next-Gen Social</title>
+    <script src="https://tailwindcss.com"></script>
+    <style>
+        body { background-color: #09090b; color: #fafafa; font-family: sans-serif; }
+        .glass { background: rgba(24, 24, 27, 0.8); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen border-x border-zinc-800 pb-20">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-50 glass border-b border-zinc-800 p-4 flex justify-between items-center">
+        <h1 class="text-2xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 bg-clip-text text-transparent">
+            GenVibe ⚡
+        </h1>
+        <span class="text-xs bg-zinc-800 text-zinc-300 px-3 py-1 rounded-full">Gen-Z Only</span>
+    </header>
+
+    <!-- Stories Section -->
+    <div class="flex gap-4 overflow-x-auto p-4 border-b border-zinc-800 no-scrollbar">
+        <div class="flex flex-col items-center shrink-0">
+            <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-yellow-400 to-fuchsia-600">
+                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900">
+            </div>
+            <span class="text-xs mt-1 text-zinc-400">आपकी स्टोरी</span>
+        </div>
+        <div class="flex flex-col items-center shrink-0">
+            <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-purple-500 to-cyan-400">
+                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900">
+            </div>
+            <span class="text-xs mt-1 text-zinc-400">riya_vibes</span>
+        </div>
+        <div class="flex flex-col items-center shrink-0">
+            <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-pink-500 to-orange-400">
+                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900">
+            </div>
+            <span class="text-xs mt-1 text-zinc-400">kabir.x</span>
+        </div>
+    </div>
+
+    <!-- Create New Post Box -->
+    <div class="p-4 border-b border-zinc-800 bg-zinc-900/40">
+        <textarea id="postText" rows="2" placeholder="आज क्या वाइब है? यहाँ लिखें..." 
+            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm focus:outline-none focus:border-purple-500"></textarea>
+        <input id="postImage" type="text" placeholder="फोटो का लिंक पेस्ट करें (Optional)" 
+            class="w-full mt-2 bg-zinc-900 border border-zinc-700 rounded-xl p-2 text-xs focus:outline-none focus:border-purple-500">
+        <button onclick="addPost()" 
+            class="mt-3 w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:opacity-90 font-bold py-2 rounded-xl text-sm transition">
+            पोस्ट शेयर करें 🚀
+        </button>
+    </div>
+
+    <!-- Feed Section -->
+    <div id="feed" class="divide-y divide-zinc-800"></div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 w-full max-w-md glass border-t border-zinc-800 flex justify-around py-3 text-xl">
+        <button>🏠</button>
+        <button>🔍</button>
+        <button onclick="document.getElementById('postText').focus()">➕</button>
+        <button>🔥</button>
+        <button>👤</button>
+    </nav>
+
+    <script>
+        let posts = [
+            {
+                user: "riya_vibes",
+                avatar: "https://dicebear.com",
+                text: "फाइनली एक ऐसी जगह जहाँ कोई फालतू ज्ञान देने वाला नहीं है! सिर्फ रियल वाइब्स ✨🔥",
+                img: "https://unsplash.com",
+                likes: 42,
+                liked: false
+            },
+            {
+                user: "kabir.x",
+                avatar: "https://dicebear.com",
+                text: "Late night gaming & chill 🎮🎧 कौन-कौन जाग रहा है?",
+                img: "",
+                likes: 19,
+                liked: false
+            }
+        ];
+
+        function renderPosts() {
+            const feed = document.getElementById('feed');
+            feed.innerHTML = posts.map((p, index) => `
+                <div class="p-4">
+                    <div class="flex items-center gap-3 mb-3">
+                        <img src="${p.avatar}" class="w-10 h-10 rounded-full bg-zinc-800">
+                        <div>
+                            <p class="font-bold text-sm">${p.user}</p>
+                            <p class="text-xs text-zinc-500">अभी-अभी</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-zinc-200 mb-3">${p.text}</p>
+                    ${p.img ? `<img src="${p.img}" class="w-full rounded-2xl mb-3 border border-zinc-800 object-cover max-h-80">` : ''}
+                    <div class="flex gap-6 text-sm text-zinc-400">
+                        <button onclick="toggleLike(${index})" class="flex items-center gap-1 ${p.liked ? 'text-pink-500 font-bold' : ''}">
+                            ${p.liked ? '❤️' : '🤍'} ${p.likes}
+                        </button>
+                        <button class="flex items-center gap-1">💬 कमेंट</button>
+                        <button class="flex items-center gap-1">🚀 शेयर</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addPost() {
+            const text = document.getElementById('postText').value;
+            const img = document.getElementById('postImage').value;
+            if (!text.trim() && !img.trim()) return alert("कुछ लिखें या फोटो लिंक डालें!");
+            
+            posts.unshift({
+                user: "you_official",
+                avatar: "https://dicebear.com",
+                text: text,
+                img: img,
+                likes: 1,
+                liked: true
+            });
+            document.getElementById('postText').value = '';
+            document.getElementById('postImage').value = '';
+            renderPosts();
+        }
+
+        function toggleLike(index) {
+            posts[index].liked = !posts[index].liked;
+            posts[index].likes += posts[index].liked ? 1 : -1;
+            renderPosts();
+        }
+
+        renderPosts();
+    </script>
+</body>
+</html>
