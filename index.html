@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VibeGram</title>
     <script src="https://tailwindcss.com"></script>
-    <link href="https://cloudflare.com" rel="stylesheet">
+    <script src="https://jsdelivr.net"></script>
+    <link rel="stylesheet" href="https://cloudflare.com">
     <style>
-        body { background-color: #000; color: #fff; font-family: sans-serif; }
+        body { background: #000; color: #fff; font-family: sans-serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .story-ring { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
     </style>
@@ -16,41 +17,30 @@
 
     <header class="sticky top-0 z-50 bg-black/90 backdrop-blur-md border-b border-zinc-900 px-4 py-3 flex justify-between items-center">
         <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-400 via-pink-500 to-amber-500 bg-clip-text text-transparent">VibeGram</h1>
-        <div class="flex items-center gap-5 text-xl">
+        <div class="flex items-center gap-4 text-xl">
             <button onclick="openModal()"><i class="fa-regular fa-square-plus"></i></button>
-            <button onclick="alert('No new notifications!')"><i class="fa-regular fa-heart"></i></button>
-            <button onclick="alert('Messages coming soon!')"><i class="fa-regular fa-paper-plane"></i></button>
+            <button onclick="changeUser()" class="text-xs bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-full text-zinc-300" id="userBadge">@guest</button>
         </div>
     </header>
 
     <div class="flex gap-4 overflow-x-auto px-4 py-3 border-b border-zinc-900 no-scrollbar">
         <div class="flex flex-col items-center shrink-0 cursor-pointer" onclick="openModal()">
             <div class="relative w-16 h-16">
-                <img src="https://dicebear.com" class="w-16 h-16 rounded-full bg-zinc-800 border-2 border-black">
+                <img id="myAvatar" src="" class="w-16 h-16 rounded-full bg-zinc-800 border-2 border-black">
                 <span class="absolute bottom-0 right-0 bg-blue-500 text-white w-5 h-5 rounded-full flex items-center justify-center text-xs border-2 border-black">+</span>
             </div>
             <span class="text-xs mt-1 text-zinc-400">Your Story</span>
         </div>
-        <div class="flex flex-col items-center shrink-0">
-            <div class="w-16 h-16 rounded-full p-0.5 story-ring">
-                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900 border-2 border-black">
-            </div>
-            <span class="text-xs mt-1 text-zinc-300">alex_k</span>
-        </div>
-        <div class="flex flex-col items-center shrink-0">
-            <div class="w-16 h-16 rounded-full p-0.5 story-ring">
-                <img src="https://dicebear.com" class="w-full h-full rounded-full bg-zinc-900 border-2 border-black">
-            </div>
-            <span class="text-xs mt-1 text-zinc-300">mia.vibes</span>
-        </div>
     </div>
 
-    <main id="feed" class="divide-y divide-zinc-900"></main>
+    <main id="feed" class="divide-y divide-zinc-900">
+        <p class="text-center text-zinc-500 text-sm py-10">Loading global vibes...</p>
+    </main>
 
     <div id="uploadModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-sm p-5">
             <div class="flex justify-between items-center mb-4">
-                <h2 class="font-bold text-lg">New Post</h2>
+                <h2 class="font-bold text-lg">Share Post</h2>
                 <button onclick="closeModal()" class="text-zinc-400 text-2xl">&times;</button>
             </div>
             <label class="block w-full border-2 border-dashed border-zinc-700 rounded-xl p-6 text-center cursor-pointer mb-3">
@@ -60,72 +50,112 @@
             </label>
             <img id="imagePreview" class="hidden w-full max-h-48 object-cover rounded-xl mb-3">
             <textarea id="captionInput" rows="2" placeholder="Write a caption..." class="w-full bg-black border border-zinc-800 rounded-xl p-3 text-sm mb-3"></textarea>
-            <button onclick="publishPost()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 font-bold py-2.5 rounded-xl text-sm">Share</button>
+            <button id="shareBtn" onclick="publishPost()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 font-bold py-2.5 rounded-xl text-sm">Publish Globally</button>
         </div>
     </div>
 
     <nav class="fixed bottom-0 w-full max-w-md bg-black border-t border-zinc-900 flex justify-around items-center py-3 text-xl z-40">
-        <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fa-solid fa-house"></i></button>
-        <button onclick="alert('Explore coming soon!')" class="text-zinc-400"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button onclick="loadPosts()"><i class="fa-solid fa-house"></i></button>
         <button onclick="openModal()" class="text-zinc-400"><i class="fa-regular fa-square-plus text-2xl"></i></button>
-        <button onclick="alert('Reels coming soon!')" class="text-zinc-400"><i class="fa-solid fa-clapperboard"></i></button>
-        <button onclick="alert('Profile: @founder')" class="text-zinc-400"><i class="fa-regular fa-user"></i></button>
+        <button onclick="changeUser()" class="text-zinc-400"><i class="fa-regular fa-user"></i></button>
     </nav>
 
     <script>
-        let posts = [
-            { user: "mia.vibes", loc: "Tokyo", av: "https://dicebear.com", img: "https://picsum.photos", cap: "Pure vibes only ✨🌃", likes: 1248, liked: false, com: ["Awesome! 🔥"] },
-            { user: "alex_k", loc: "LA", av: "https://dicebear.com", img: "https://picsum.photos", cap: "Weekend gaming setup 🎮", likes: 842, liked: false, com: [] }
-        ];
-        function render() {
-            document.getElementById('feed').innerHTML = posts.map((p, i) => `
+        const u = 'https://' + 'otbltswiiithgqiarvfm.supabase.co';
+        const k = 'sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
+        const db = window.supabase.createClient(u, k);
+        const avBase = 'https://' + 'https://dicebear.com';
+
+        let user = localStorage.getItem('vibe_user') || '';
+        if (!user) {
+            user = prompt("Welcome to VibeGram! Choose your username:") || "user_" + Math.floor(Math.random()*1000);
+            localStorage.setItem('vibe_user', user.trim());
+        }
+        document.getElementById('userBadge').innerText = '@' + user;
+        document.getElementById('myAvatar').src = avBase + encodeURIComponent(user);
+
+        function changeUser() {
+            const n = prompt("Enter new username:", user);
+            if (n && n.trim()) {
+                user = n.trim();
+                localStorage.setItem('vibe_user', user);
+                document.getElementById('userBadge').innerText = '@' + user;
+                document.getElementById('myAvatar').src = avBase + encodeURIComponent(user);
+            }
+        }
+
+        async function loadPosts() {
+            const { data, error } = await db.from('posts').select('*').order('created_at', { ascending: false });
+            const feed = document.getElementById('feed');
+            if (error || !data || data.length === 0) {
+                feed.innerHTML = '<div class="text-center py-16 px-4 text-zinc-500"><p class="text-lg mb-2">No global posts yet!</p><p class="text-xs">Tap + to publish the first photo.</p></div>';
+                return;
+            }
+            feed.innerHTML = data.map(p => `
                 <article class="pb-4">
                     <div class="flex items-center gap-2.5 px-3 py-2.5">
-                        <img src="${p.av}" class="w-9 h-9 rounded-full bg-zinc-800">
-                        <div><p class="text-sm font-semibold">${p.user}</p><p class="text-[11px] text-zinc-400">${p.loc}</p></div>
+                        <img src="${avBase + encodeURIComponent(p.username || 'user')}" class="w-9 h-9 rounded-full bg-zinc-800">
+                        <div><p class="text-sm font-semibold">${p.username}</p><p class="text-[11px] text-zinc-400">Global Feed</p></div>
                     </div>
-                    <img src="${p.img}" ondblclick="like(${i},true)" class="w-full max-h-[450px] object-cover">
+                    <img src="${p.image_url}" ondblclick="likePost(${p.id}, ${p.likes})" class="w-full max-h-[450px] object-cover bg-zinc-950">
                     <div class="px-3 pt-3">
                         <div class="flex gap-4 text-2xl mb-2">
-                            <button onclick="like(${i})" class="${p.liked?'text-red-500':''}"><i class="${p.liked?'fa-solid':'fa-regular'} fa-heart"></i></button>
-                            <button onclick="document.getElementById('c-${i}').focus()"><i class="fa-regular fa-comment"></i></button>
+                            <button onclick="likePost(${p.id}, ${p.likes})" class="text-red-500"><i class="fa-solid fa-heart"></i></button>
+                            <button onclick="navigator.clipboard.writeText(window.location.href); alert('Link copied!')"><i class="fa-regular fa-paper-plane"></i></button>
                         </div>
                         <p class="text-sm font-semibold mb-1">${p.likes} likes</p>
-                        <p class="text-sm"><span class="font-semibold mr-1.5">${p.user}</span>${p.cap}</p>
-                        <div class="mt-1 space-y-1">${p.com.map(c=>`<p class="text-xs text-zinc-300"><b>user</b> ${c}</p>`).join('')}</div>
-                        <div class="flex gap-2 mt-2 pt-2 border-t border-zinc-900">
-                            <input id="c-${i}" placeholder="Add a comment..." class="bg-transparent text-xs w-full focus:outline-none">
-                            <button onclick="addCom(${i})" class="text-xs text-blue-500 font-semibold">Post</button>
-                        </div>
+                        <p class="text-sm"><span class="font-semibold mr-1.5">${p.username}</span>${p.caption || ''}</p>
                     </div>
                 </article>`).join('');
         }
-        function like(i, dbl) {
-            if(dbl && posts[i].liked) return;
-            posts[i].liked = !posts[i].liked;
-            posts[i].likes += posts[i].liked ? 1 : -1;
-            render();
+
+        async function likePost(id, l) {
+            await db.from('posts').update({ likes: l + 1 }).eq('id', id);
+            loadPosts();
         }
-        function addCom(i) {
-            let v = document.getElementById('c-'+i).value;
-            if(v.trim()) { posts[i].com.push(v); render(); }
-        }
+
         function openModal() { document.getElementById('uploadModal').classList.remove('hidden'); }
         function closeModal() { document.getElementById('uploadModal').classList.add('hidden'); }
-        let selImg = "";
+
+        let imgData = "";
         function previewFile() {
-            let f = document.getElementById('imageInput').files[0];
-            if(!f) return;
-            let r = new FileReader();
-            r.onload = e => { selImg = e.target.result; let im = document.getElementById('imagePreview'); im.src = selImg; im.classList.remove('hidden'); document.getElementById('fileLabel').innerText = "Photo ready!"; };
+            const f = document.getElementById('imageInput').files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = e => {
+                const im = new Image();
+                im.onload = () => {
+                    const c = document.createElement('canvas');
+                    const s = Math.min(800 / im.width, 1);
+                    c.width = im.width * s;
+                    c.height = im.height * s;
+                    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+                    imgData = c.toDataURL('image/jpeg', 0.7);
+                    const p = document.getElementById('imagePreview');
+                    p.src = imgData;
+                    p.classList.remove('hidden');
+                    document.getElementById('fileLabel').innerText = "Photo ready!";
+                };
+                im.src = e.target.result;
+            };
             r.readAsDataURL(f);
         }
-        function publishPost() {
-            if(!selImg) return alert("Select a photo first!");
-            posts.unshift({ user: "founder_official", loc: "Global", av: "https://dicebear.com", img: selImg, cap: document.getElementById('captionInput').value || "New vibe ✨", likes: 1, liked: true, com: [] });
-            selImg = ""; document.getElementById('captionInput').value = ""; document.getElementById('imagePreview').classList.add('hidden'); closeModal(); render();
+
+        async function publishPost() {
+            if (!imgData) return alert("Select a photo first!");
+            const b = document.getElementById('shareBtn');
+            b.innerText = "Uploading..."; b.disabled = true;
+            const { error } = await db.from('posts').insert([{ username: user, caption: document.getElementById('captionInput').value, image_url: imgData, likes: 1 }]);
+            b.innerText = "Publish Globally"; b.disabled = false;
+            if (error) alert("Error: " + error.message);
+            else {
+                imgData = ""; document.getElementById('captionInput').value = "";
+                document.getElementById('imagePreview').classList.add('hidden');
+                document.getElementById('fileLabel').innerText = "Select photo from gallery";
+                closeModal(); loadPosts();
+            }
         }
-        render();
+        loadPosts();
     </script>
 </body>
 </html>
