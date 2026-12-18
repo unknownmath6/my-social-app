@@ -57,7 +57,7 @@
       <textarea id="capInput" rows="2" placeholder="Write caption..."></textarea>
       <div class="row">
         <button class="gray" onclick="closeUpload()">Cancel</button>
-        <button class="blue" onclick="sharePhoto()">Share</button>
+        <button class="blue" id="shareBtn" onclick="sharePhoto()">Share</button>
       </div>
     </div>
   </div>
@@ -77,36 +77,38 @@
 
   <script>
     var defaultImg = "data:image/svg+xml;utf8," + encodeURIComponent(
-      "<svg xmlns='http://w3.org' width='500' height='320'><rect width='500' height='320' fill='#222'/><text x='250' y='160' fill='#fff' font-size='22' font-family='sans-serif' text-anchor='middle'>Tap '+ Post Photo' at top to upload!</text></svg>"
+      "<svg xmlns='http://w3.org' width='500' height='320'><rect width='500' height='320' fill='#1c1c1c'/><text x='250' y='160' fill='#ffffff' font-size='20' font-family='sans-serif' text-anchor='middle'>Tap '+ Post Photo' at top to upload!</text></svg>"
     );
 
-    var posts = [
-      {
-        user: "unknownmath6",
-        img: defaultImg,
-        likes: 10,
-        liked: false,
-        caption: "Welcome to NextGen! Upload from gallery, like & comment.",
-        comments: [{ name: "alex", text: "Awesome app!" }]
-      }
-    ];
+    var posts = new Array();
+    posts.push({
+      user: "unknownmath6",
+      img: defaultImg,
+      likes: 10,
+      liked: false,
+      caption: "Welcome to NextGen! Upload from gallery, like & comment.",
+      comments: new Array({ name: "alex", text: "Awesome app!" })
+    });
 
     try {
-      var saved = localStorage.getItem("ng_posts_ok");
-      if (saved) posts = JSON.parse(saved);
+      var saved = localStorage.getItem("ng_posts_working_v1");
+      if (saved) {
+        var parsed = JSON.parse(saved);
+        if (parsed && parsed.length > 0) posts = parsed;
+      }
     } catch (e) {}
 
     var activePost = null;
 
     function save() {
-      try { localStorage.setItem("ng_posts_ok", JSON.stringify(posts)); } catch (e) {}
+      try { localStorage.setItem("ng_posts_working_v1", JSON.stringify(posts)); } catch (e) {}
     }
 
     function render() {
       var feed = document.getElementById("feed");
       feed.innerHTML = "";
       posts.forEach(function(p) {
-        if (!p.comments) p.comments = [];
+        if (!p.comments) p.comments = new Array();
         var div = document.createElement("div");
         div.className = "post";
 
@@ -140,38 +142,69 @@
     function openUpload() { document.getElementById("uploadModal").style.display = "flex"; }
     function closeUpload() { document.getElementById("uploadModal").style.display = "none"; }
 
+    function finishPost(finalImageStr, captionText, inp) {
+      posts.unshift({
+        user: "unknownmath6",
+        img: finalImageStr,
+        likes: 1,
+        liked: true,
+        caption: captionText || "New photo!",
+        comments: new Array()
+      });
+      save();
+      render();
+      inp.value = "";
+      document.getElementById("capInput").value = "";
+      document.getElementById("shareBtn").textContent = "Share";
+      closeUpload();
+    }
+
     function sharePhoto() {
       var inp = document.getElementById("fileInput");
       var cap = document.getElementById("capInput").value;
+      var btn = document.getElementById("shareBtn");
       var file = inp.files ? inp.files.item(0) : null;
-      if (!file) { alert("Please select a photo first!"); return; }
 
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function() {
-        var canvas = document.createElement("canvas");
-        var w = img.width > 600 ? 600 : img.width;
-        var h = img.height * (w / img.width);
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        var dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+      if (!file) {
+        alert("Please select a photo first!");
+        return;
+      }
 
-        posts.unshift({
-          user: "unknownmath6",
-          img: dataUrl,
-          likes: 1,
-          liked: true,
-          caption: cap || "New photo!",
-          comments: []
-        });
-        save();
-        render();
-        inp.value = "";
-        document.getElementById("capInput").value = "";
-        closeUpload();
+      btn.textContent = "Uploading...";
+      var reader = new FileReader();
+
+      reader.onload = function(event) {
+        var rawData = event.target.result;
+        var img = new Image();
+
+        img.onload = function() {
+          try {
+            var canvas = document.createElement("canvas");
+            var w = img.width > 650 ? 650 : img.width;
+            var h = img.height * (w / img.width);
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            var compressed = canvas.toDataURL("image/jpeg", 0.72);
+            finishPost(compressed, cap, inp);
+          } catch (err) {
+            finishPost(rawData, cap, inp);
+          }
+        };
+
+        img.onerror = function() {
+          finishPost(rawData, cap, inp);
+        };
+
+        img.src = rawData;
       };
-      img.src = url;
+
+      reader.onerror = function() {
+        alert("Could not read this image. Please try another photo.");
+        btn.textContent = "Share";
+      };
+
+      reader.readAsDataURL(file);
     }
 
     function openComments(p) {
