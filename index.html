@@ -2,30 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>NextGen</title>
   <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --border: #262626;
+      --accent: #0095f6;
+      --brand: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      --text: #ffffff;
+      --muted: #a8a8a8;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: #000000;
-      color: #ffffff;
-      padding-bottom: 70px;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 65px;
+      max-width: 500px;
+      margin: 0 auto;
+      border-left: 1px solid #1a1a1a;
+      border-right: 1px solid #1a1a1a;
+      min-height: 100vh;
     }
 
-    /* Top Header */
+    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 12px 16px;
-      background-color: #000000;
-      border-bottom: 1px solid #222;
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -34,75 +51,176 @@
     .logo {
       font-size: 24px;
       font-weight: 800;
-      color: #e91e63;
+      background: var(--brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       letter-spacing: -0.5px;
     }
 
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
     .post-btn {
-      background-color: #0095f6;
-      color: #ffffff;
+      background: var(--accent);
+      color: #fff;
       border: none;
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-radius: 20px;
       font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Stories Bar */
+    .stories-bar {
+      display: flex;
+      gap: 14px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .stories-bar::-webkit-scrollbar { display: none; }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      min-width: 66px;
+    }
+
+    .story-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1e1e1e;
+      border: 2px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 20px;
+      overflow: hidden;
+    }
+
+    .story-name {
+      font-size: 11px;
+      color: var(--muted);
+      max-width: 66px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Upload Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .upload-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 18px;
+    }
+
+    .upload-card h3 {
+      margin-bottom: 12px;
+      font-size: 17px;
+      text-align: center;
+    }
+
+    .preview-box {
+      width: 100%;
+      height: 220px;
+      background: #1a1a1a;
+      border: 1px dashed #444;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+      color: var(--muted);
       font-size: 14px;
       cursor: pointer;
     }
 
-    /* Upload Modal */
-    .upload-box {
-      display: none;
-      background-color: #121212;
-      padding: 16px;
-      border-bottom: 1px solid #333;
-    }
-
-    .upload-box input[type="file"],
-    .upload-box input[type="text"] {
+    .preview-box img {
       width: 100%;
-      margin-bottom: 10px;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #333;
-      background-color: #1e1e1e;
-      color: #fff;
+      height: 100%;
+      object-fit: cover;
     }
 
-    .upload-actions {
+    .upload-card input[type="text"] {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1e1e1e;
+      color: #fff;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .modal-btns {
       display: flex;
       gap: 10px;
     }
 
-    .share-btn {
-      background-color: #0095f6;
-      color: white;
+    .modal-btns button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
       border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-weight: bold;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .cancel-btn {
-      background-color: #333;
-      color: white;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #262626; color: #fff; }
 
     /* Post Feed */
     .post {
-      border-bottom: 1px solid #222;
+      border-bottom: 1px solid var(--border);
       padding-bottom: 12px;
-      margin-bottom: 10px;
     }
 
     .post-header {
       display: flex;
+      justify-content: space-between;
       align-items: center;
       padding: 10px 14px;
+    }
+
+    .post-user {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
 
@@ -110,12 +228,12 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background-color: #e91e63;
+      background: var(--brand);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: bold;
-      font-size: 15px;
+      font-size: 14px;
     }
 
     .username {
@@ -123,25 +241,69 @@
       font-size: 14px;
     }
 
+    .verified {
+      color: var(--accent);
+      font-size: 12px;
+      margin-left: 3px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .img-container {
+      position: relative;
+      width: 100%;
+      background: #111;
+      overflow: hidden;
+    }
+
     .post-img {
       width: 100%;
-      max-height: 450px;
+      max-height: 480px;
       object-fit: cover;
-      background-color: #111;
       display: block;
+      user-select: none;
+    }
+
+    .heart-burst {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      font-size: 80px;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+      opacity: 0;
+    }
+
+    .heart-burst.active {
+      transform: translate(-50%, -50%) scale(1.1);
+      opacity: 1;
     }
 
     .post-actions {
       display: flex;
-      gap: 16px;
+      justify-content: space-between;
       padding: 10px 14px 6px;
       font-size: 22px;
+    }
+
+    .left-actions {
+      display: flex;
+      gap: 16px;
     }
 
     .action-icon {
       cursor: pointer;
       user-select: none;
+      transition: transform 0.15s;
     }
+    .action-icon:active { transform: scale(1.25); }
 
     .likes-count {
       padding: 0 14px;
@@ -157,30 +319,32 @@
       margin-bottom: 6px;
     }
 
-    /* Comments Section */
+    /* Comments */
     .comments-list {
       padding: 0 14px;
-      font-size: 14px;
-      color: #ddd;
+      font-size: 13.5px;
+      color: #e0e0e0;
     }
 
     .comment-item {
       margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
     }
 
     .quick-comment-box {
       display: flex;
       align-items: center;
-      padding: 8px 14px;
+      padding: 8px 14px 2px;
       margin-top: 6px;
-      border-top: 1px solid #1a1a1a;
+      border-top: 1px solid #181818;
     }
 
     .quick-comment-box input {
       flex: 1;
       background: transparent;
       border: none;
-      color: #ffffff;
+      color: #fff;
       font-size: 14px;
       outline: none;
     }
@@ -188,178 +352,129 @@
     .quick-comment-box button {
       background: transparent;
       border: none;
-      color: #0095f6;
-      font-weight: bold;
+      color: var(--accent);
+      font-weight: 600;
       font-size: 14px;
       cursor: pointer;
       padding-left: 10px;
     }
 
-    /* Bottom Navigation */
+    /* Search & Profile Views */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .search-bar-wrap {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-bar-wrap input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #1e1e1e;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .profile-header {
+      padding: 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 14px;
+    }
+
+    .profile-pic {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .stat-num { font-weight: 700; font-size: 17px; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 2px;
+    }
+
+    .profile-grid img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    /* Story Viewer */
+    .story-viewer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 300;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .story-viewer img {
+      width: 100%;
+      height: 75vh;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
       width: 100%;
-      background-color: #000000;
-      border-top: 1px solid #222;
+      max-width: 500px;
+      background: rgba(0, 0, 0, 0.95);
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
       padding: 12px 0;
       font-size: 22px;
+      z-index: 100;
     }
 
     .nav-item {
       cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
     }
+    .nav-item.active { opacity: 1; }
   </style>
 </head>
 <body>
 
   <!-- Header -->
   <div class="header">
-    <div class="logo">NextGen</div>
-    <button class="post-btn" onclick="toggleUpload()">+ Post Photo</button>
-  </div>
-
-  <!-- Upload Section -->
-  <div class="upload-box" id="uploadBox">
-    <input type="file" id="imageInput" accept="image/*">
-    <input type="text" id="captionInput" placeholder="Write a caption...">
-    <div class="upload-actions">
-      <button class="share-btn" onclick="createPost()">Share</button>
-      <button class="cancel-btn" onclick="toggleUpload()">Cancel</button>
+    <div class="logo" onclick="switchTab('home')">NextGen</div>
+    <div class="header-actions">
+      <button class="post-btn" onclick="openUploadModal()">+ New Post</button>
     </div>
   </div>
 
-  <!-- Feed Container -->
-  <div id="feed"></div>
-
-  <!-- Bottom Navigation -->
-  <div class="bottom-nav">
-    <div class="nav-item" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">🏠</div>
-    <div class="nav-item" onclick="toggleUpload()">➕</div>
-    <div class="nav-item">👤</div>
-  </div>
-
-  <script>
-    // Default initial posts
-    let posts = [
-      {
-        id: 1,
-        username: "unknownmath6",
-        image: "https://unsplash.com",
-        likes: 10,
-        liked: false,
-        caption: "Welcome to NextGen! Upload from gallery, like & comment.",
-        comments: [
-          { user: "alex_dev", text: "Awesome app! 🔥" }
-        ]
-      }
-    ];
-
-    function renderFeed() {
-      const feed = document.getElementById("feed");
-      feed.innerHTML = "";
-
-      posts.forEach(post => {
-        const postHTML = `
-          <div class="post">
-            <div class="post-header">
-              <div class="avatar">${post.username.charAt(0).toUpperCase()}</div>
-              <div class="username">${post.username}</div>
-            </div>
-            <img src="${post.image}" class="post-img" alt="Post Image">
-            <div class="post-actions">
-              <span class="action-icon" onclick="toggleLike(${post.id})">${post.liked ? "❤️" : "🤍"}</span>
-              <span class="action-icon" onclick="focusComment(${post.id})">💬</span>
-            </div>
-            <div class="likes-count">${post.likes} likes</div>
-            <div class="caption"><strong>${post.username}</strong> ${post.caption}</div>
-            
-            <div class="comments-list" id="comments-${post.id}">
-              ${post.comments.map(c => `<div class="comment-item"><strong>${c.user}</strong> ${c.text}</div>`).join("")}
-            </div>
-
-            <div class="quick-comment-box">
-              <input type="text" id="input-${post.id}" placeholder="Add a comment..." onkeypress="handleEnter(event, ${post.id})">
-              <button onclick="addComment(${post.id})">Post</button>
-            </div>
-          </div>
-        `;
-        feed.innerHTML += postHTML;
-      });
-    }
-
-    function toggleUpload() {
-      const box = document.getElementById("uploadBox");
-      box.style.display = box.style.display === "block" ? "none" : "block";
-    }
-
-    function createPost() {
-      const fileInput = document.getElementById("imageInput");
-      const captionInput = document.getElementById("captionInput");
-      const file = fileInput.files[0];
-
-      if (!file) {
-        alert("Please select an image first!");
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const newPost = {
-          id: Date.now(),
-          username: "unknownmath6",
-          image: e.target.result,
-          likes: 0,
-          liked: false,
-          caption: captionInput.value.trim(),
-          comments: []
-        };
-
-        posts.unshift(newPost);
-        fileInput.value = "";
-        captionInput.value = "";
-        toggleUpload();
-        renderFeed();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function toggleLike(postId) {
-      const post = posts.find(p => p.id === postId);
-      if (post) {
-        post.liked = !post.liked;
-        post.likes += post.liked ? 1 : -1;
-        renderFeed();
-      }
-    }
-
-    function focusComment(postId) {
-      document.getElementById(`input-${postId}`).focus();
-    }
-
-    function addComment(postId) {
-      const input = document.getElementById(`input-${postId}`);
-      const text = input.value.trim();
-      if (!text) return;
-
-      const post = posts.find(p => p.id === postId);
-      if (post) {
-        post.comments.push({ user: "unknownmath6", text: text });
-        renderFeed();
-      }
-    }
-
-    function handleEnter(event, postId) {
-      if (event.key === "Enter") {
-        addComment(postId);
-      }
-    }
-
-    // Initial render
-    renderFeed();
-  </script>
-
-</body>
-</html>
+  <!-- HOME VIEW -->
