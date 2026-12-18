@@ -1,10 +1,365 @@
-<!-- Container to display comments -->
-<div class="comments-list" id="comments-post-1">
-  <!-- New comments will appear here -->
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NextGen</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-<!-- Quick comment input box -->
-<div class="quick-comment-box">
-  <input type="text" id="input-post-1" placeholder="Add a comment..." onkeypress="handleEnter(event, 'post-1')">
-  <button onclick="addComment('post-1')">Post</button>
-</div>
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      padding-bottom: 70px;
+    }
+
+    /* Top Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background-color: #000000;
+      border-bottom: 1px solid #222;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      color: #e91e63;
+      letter-spacing: -0.5px;
+    }
+
+    .post-btn {
+      background-color: #0095f6;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Upload Modal */
+    .upload-box {
+      display: none;
+      background-color: #121212;
+      padding: 16px;
+      border-bottom: 1px solid #333;
+    }
+
+    .upload-box input[type="file"],
+    .upload-box input[type="text"] {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background-color: #1e1e1e;
+      color: #fff;
+    }
+
+    .upload-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .share-btn {
+      background-color: #0095f6;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .cancel-btn {
+      background-color: #333;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Post Feed */
+    .post {
+      border-bottom: 1px solid #222;
+      padding-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: #e91e63;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .username {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .post-img {
+      width: 100%;
+      max-height: 450px;
+      object-fit: cover;
+      background-color: #111;
+      display: block;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 16px;
+      padding: 10px 14px 6px;
+      font-size: 22px;
+    }
+
+    .action-icon {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .likes-count {
+      padding: 0 14px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .caption {
+      padding: 0 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    /* Comments Section */
+    .comments-list {
+      padding: 0 14px;
+      font-size: 14px;
+      color: #ddd;
+    }
+
+    .comment-item {
+      margin-top: 4px;
+    }
+
+    .quick-comment-box {
+      display: flex;
+      align-items: center;
+      padding: 8px 14px;
+      margin-top: 6px;
+      border-top: 1px solid #1a1a1a;
+    }
+
+    .quick-comment-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .quick-comment-box button {
+      background: transparent;
+      border: none;
+      color: #0095f6;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      padding-left: 10px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background-color: #000000;
+      border-top: 1px solid #222;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+      font-size: 22px;
+    }
+
+    .nav-item {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">NextGen</div>
+    <button class="post-btn" onclick="toggleUpload()">+ Post Photo</button>
+  </div>
+
+  <!-- Upload Section -->
+  <div class="upload-box" id="uploadBox">
+    <input type="file" id="imageInput" accept="image/*">
+    <input type="text" id="captionInput" placeholder="Write a caption...">
+    <div class="upload-actions">
+      <button class="share-btn" onclick="createPost()">Share</button>
+      <button class="cancel-btn" onclick="toggleUpload()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Feed Container -->
+  <div id="feed"></div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">🏠</div>
+    <div class="nav-item" onclick="toggleUpload()">➕</div>
+    <div class="nav-item">👤</div>
+  </div>
+
+  <script>
+    // Default initial posts
+    let posts = [
+      {
+        id: 1,
+        username: "unknownmath6",
+        image: "https://unsplash.com",
+        likes: 10,
+        liked: false,
+        caption: "Welcome to NextGen! Upload from gallery, like & comment.",
+        comments: [
+          { user: "alex_dev", text: "Awesome app! 🔥" }
+        ]
+      }
+    ];
+
+    function renderFeed() {
+      const feed = document.getElementById("feed");
+      feed.innerHTML = "";
+
+      posts.forEach(post => {
+        const postHTML = `
+          <div class="post">
+            <div class="post-header">
+              <div class="avatar">${post.username.charAt(0).toUpperCase()}</div>
+              <div class="username">${post.username}</div>
+            </div>
+            <img src="${post.image}" class="post-img" alt="Post Image">
+            <div class="post-actions">
+              <span class="action-icon" onclick="toggleLike(${post.id})">${post.liked ? "❤️" : "🤍"}</span>
+              <span class="action-icon" onclick="focusComment(${post.id})">💬</span>
+            </div>
+            <div class="likes-count">${post.likes} likes</div>
+            <div class="caption"><strong>${post.username}</strong> ${post.caption}</div>
+            
+            <div class="comments-list" id="comments-${post.id}">
+              ${post.comments.map(c => `<div class="comment-item"><strong>${c.user}</strong> ${c.text}</div>`).join("")}
+            </div>
+
+            <div class="quick-comment-box">
+              <input type="text" id="input-${post.id}" placeholder="Add a comment..." onkeypress="handleEnter(event, ${post.id})">
+              <button onclick="addComment(${post.id})">Post</button>
+            </div>
+          </div>
+        `;
+        feed.innerHTML += postHTML;
+      });
+    }
+
+    function toggleUpload() {
+      const box = document.getElementById("uploadBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function createPost() {
+      const fileInput = document.getElementById("imageInput");
+      const captionInput = document.getElementById("captionInput");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("Please select an image first!");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const newPost = {
+          id: Date.now(),
+          username: "unknownmath6",
+          image: e.target.result,
+          likes: 0,
+          liked: false,
+          caption: captionInput.value.trim(),
+          comments: []
+        };
+
+        posts.unshift(newPost);
+        fileInput.value = "";
+        captionInput.value = "";
+        toggleUpload();
+        renderFeed();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleLike(postId) {
+      const post = posts.find(p => p.id === postId);
+      if (post) {
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+        renderFeed();
+      }
+    }
+
+    function focusComment(postId) {
+      document.getElementById(`input-${postId}`).focus();
+    }
+
+    function addComment(postId) {
+      const input = document.getElementById(`input-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = posts.find(p => p.id === postId);
+      if (post) {
+        post.comments.push({ user: "unknownmath6", text: text });
+        renderFeed();
+      }
+    }
+
+    function handleEnter(event, postId) {
+      if (event.key === "Enter") {
+        addComment(postId);
+      }
+    }
+
+    // Initial render
+    renderFeed();
+  </script>
+
+</body>
+</html>
