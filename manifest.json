@@ -1,7 +1,7 @@
 {
-  "name": "NextGen Social App",
+  "name": "NextGen Social",
   "short_name": "NextGen",
-  "description": "Instagram जैसा सोशल मीडिया ऐप",
+  "description": "Next-generation global social media platform",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
