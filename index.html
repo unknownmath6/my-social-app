@@ -142,7 +142,7 @@
     var currentPostIdx = 0;
 
     try {
-      var savedData = localStorage.getItem("nextgen_clean_v1");
+      var savedData = localStorage.getItem("nextgen_clean_v2");
       if (savedData) {
         posts = JSON.parse(savedData);
       }
@@ -150,7 +150,7 @@
 
     function saveAll() {
       try {
-        localStorage.setItem("nextgen_clean_v1", JSON.stringify(posts));
+        localStorage.setItem("nextgen_clean_v2", JSON.stringify(posts));
       } catch (err) {}
     }
 
