@@ -12,7 +12,7 @@
     header{position:sticky;top:0;z-index:10;background:rgba(17,24,39,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1f2937;padding:12px 16px;max-width:460px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
     .brand{display:flex;align-items:center;gap:8px}
     .logo{font-size:20px;font-weight:800;background:linear-gradient(to right,#c084fc,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-    .badge{background:#1f2937;color:#9ca3af;font-size:12px;padding:2px 8px;border-radius:99px}
+    .badge{background:#1f2937;color:#c084fc;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid #374151;cursor:pointer}
     .btn-add{background:#9333ea;color:#fff;border:none;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer}
     main{max-width:460px;margin:0 auto;padding:16px 16px 80px;display:flex;flex-direction:column;gap:20px}
     .card{background:#111827;border:1px solid #1f2937;border-radius:16px;overflow:hidden;box-shadow:0 10px 15px rgba(0,0,0,.5)}
@@ -22,19 +22,24 @@
     .username{font-weight:600;font-size:14px}
     .btn-del{background:none;border:none;color:#6b7280;font-size:12px;cursor:pointer}
     .post-img{width:100%;max-height:400px;object-fit:cover;background:#1f2937;display:block}
-    .card-body{padding:14px;display:flex;flex-direction:column;gap:8px}
-    .btn-like{background:none;border:none;color:#9ca3af;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;width:fit-content}
+    .card-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+    .actions{display:flex;align-items:center;gap:16px}
+    .btn-like{background:none;border:none;color:#9ca3af;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
     .btn-like.liked{color:#ec4899}
     .caption{font-size:14px;color:#d1d5db;line-height:1.4;word-break:break-word}
-    .caption strong{color:#fff;margin-right:6px}
+    .caption strong,.cmt-item strong{color:#fff;margin-right:6px}
+    .cmt-box{border-top:1px solid #1f2937;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+    .cmt-list{display:flex;flex-direction:column;gap:4px;max-height:120px;overflow-y:auto}
+    .cmt-item{font-size:13px;color:#9ca3af;word-break:break-word}
+    .cmt-form{display:flex;gap:8px}
+    .cmt-input{flex:1;background:#1f2937;border:1px solid #374151;border-radius:99px;padding:6px 12px;color:#fff;font-size:13px;outline:none}
+    .cmt-btn{background:#9333ea;color:#fff;border:none;border-radius:99px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer}
     .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px}
     .hidden{display:none!important}
     .modal-box{background:#111827;border:1px solid #1f2937;border-radius:16px;width:100%;max-width:380px;padding:20px;display:flex;flex-direction:column;gap:16px}
     .modal-head{display:flex;justify-content:space-between;align-items:center}
     .btn-close{background:none;border:none;color:#9ca3af;font-size:24px;cursor:pointer;line-height:1}
     .upload-box{border:2px dashed #374151;border-radius:12px;padding:16px;text-align:center;cursor:pointer;display:block}
-    .upload-title{font-size:14px;color:#d1d5db;display:block;margin-bottom:4px}
-    .upload-sub{font-size:12px;color:#6b7280;display:block}
     .preview-img{max-height:180px;margin:0 auto;border-radius:8px;object-fit:contain}
     textarea{width:100%;background:#1f2937;border:1px solid #374151;border-radius:12px;padding:10px;color:#fff;font-size:14px;resize:none;outline:none}
     .btn-submit{width:100%;background:linear-gradient(to right,#9333ea,#db2777);color:#fff;border:none;padding:11px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
@@ -43,7 +48,10 @@
 </head>
 <body>
   <header>
-    <div class="brand"><h1 class="logo">VibeGram</h1><span class="badge">@guest</span></div>
+    <div class="brand">
+      <h1 class="logo">VibeGram</h1>
+      <button id="userBtn" type="button" class="badge" title="नाम बदलें">@guest ✎</button>
+    </div>
     <button id="openModalBtn" type="button" class="btn-add">+ Add Post</button>
   </header>
   <main id="feedContainer"></main>
@@ -52,7 +60,7 @@
       <div class="modal-head"><h3>New Post</h3><button id="closeModalBtn" type="button" class="btn-close">×</button></div>
       <form id="postForm" style="display:flex;flex-direction:column;gap:14px">
         <label class="upload-box">
-          <div id="uploadPlaceholder"><span class="upload-title">📷 गैलरी से फोटो चुनें</span><span class="upload-sub">ऑटो-कंप्रेस सपोर्टेड (JPG, PNG)</span></div>
+          <div id="uploadPlaceholder"><span style="font-size:14px;color:#d1d5db;display:block">📷 गैलरी से फोटो चुनें</span><span style="font-size:12px;color:#6b7280">ऑटो-कंप्रेस सपोर्टेड</span></div>
           <img id="imagePreview" src="" alt="Preview" class="preview-img hidden" />
           <input id="imageInput" type="file" accept="image/*" class="hidden" />
         </label>
@@ -62,25 +70,32 @@
     </div>
   </div>
   <script>
-    const DEFAULT_POSTS=[{id:1,username:'vibe_hq',caption:'Welcome to VibeGram! Share your best moments here. ✨',image:'image_f796015b.jpg',likes:12,isLiked:false}];
+    const DEFAULT_POSTS=[{id:1,username:'vibe_hq',caption:'Welcome to VibeGram! Share your best moments here. ✨',image:'image_f796015b.jpg',likes:12,isLiked:false,comments:[{user:'alex',text:'Awesome app! 🔥'}]}];
+    let currentUser=localStorage.getItem('vibegram_user')||'guest';
     let posts=DEFAULT_POSTS;
-    try{const s=localStorage.getItem('vibegram_html_posts');if(s)posts=JSON.parse(s)}catch(e){}
+    try{const s=localStorage.getItem('vibegram_posts_v3');if(s)posts=JSON.parse(s)}catch(e){}
     let imgData='';
-    const feed=document.getElementById('feedContainer'),modal=document.getElementById('postModal'),imgIn=document.getElementById('imageInput'),prev=document.getElementById('imagePreview'),ph=document.getElementById('uploadPlaceholder'),cap=document.getElementById('captionInput'),pub=document.getElementById('publishBtn');
-    const esc=s=>s.replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
-    const save=()=>{try{localStorage.setItem('vibegram_html_posts',JSON.stringify(posts))}catch(e){alert('Storage full!')}};
+    const feed=document.getElementById('feedContainer'),modal=document.getElementById('postModal'),imgIn=document.getElementById('imageInput'),prev=document.getElementById('imagePreview'),ph=document.getElementById('uploadPlaceholder'),cap=document.getElementById('captionInput'),pub=document.getElementById('publishBtn'),userBtn=document.getElementById('userBtn');
+    const esc=s=>String(s).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+    const save=()=>{try{localStorage.setItem('vibegram_posts_v3',JSON.stringify(posts))}catch(e){alert('Storage full!')}};
+    function updateUserUI(){userBtn.textContent='@'+currentUser+' ✎'}
+    userBtn.onclick=()=>{const n=prompt('अपना नया यूजरनेम लिखें (बिना स्पेस):',currentUser);if(n&&n.trim()){currentUser=n.trim().replace(/\s+/g,'_').toLowerCase();localStorage.setItem('vibegram_user',currentUser);updateUserUI()}};
     function render(){
-      feed.innerHTML=posts.length?posts.map(p=>`<article class="card"><div class="card-head"><div class="user-info"><div class="avatar">${esc(p.username[0].toUpperCase())}</div><span class="username">@${esc(p.username)}</span></div>${p.id!==1?`<button type="button" onclick="delPost(${p.id})" class="btn-del">Delete</button>`:''}</div><img src="${p.image}" alt="Post" class="post-img"/><div class="card-body"><button type="button" onclick="likePost(${p.id})" class="btn-like ${p.isLiked?'liked':''}"><span>${p.isLiked?'❤️':'🤍'}</span><span>${p.likes} ${p.likes===1?'Like':'Likes'}</span></button>${p.caption?`<p class="caption"><strong>@${esc(p.username)}</strong>${esc(p.caption)}</p>`:''}</div></article>`).join(''):'<p style="text-align:center;color:#6b7280;margin-top:40px">अभी कोई पोस्ट नहीं है।</p>';
+      feed.innerHTML=posts.length?posts.map(p=>{
+        const cmts=(p.comments||[]).map(c=>`<div class="cmt-item"><strong>@${esc(c.user)}</strong>${esc(c.text)}</div>`).join('');
+        return `<article class="card"><div class="card-head"><div class="user-info"><div class="avatar">${esc(p.username[0].toUpperCase())}</div><span class="username">@${esc(p.username)}</span></div>${p.id!==1?`<button type="button" onclick="delPost(${p.id})" class="btn-del">Delete</button>`:''}</div><img src="${p.image}" alt="Post" class="post-img"/><div class="card-body"><div class="actions"><button type="button" onclick="likePost(${p.id})" class="btn-like ${p.isLiked?'liked':''}"><span>${p.isLiked?'❤️':'🤍'}</span><span>${p.likes} Likes</span></button><span style="font-size:13px;color:#9ca3af">💬 ${(p.comments||[]).length} Comments</span></div>${p.caption?`<p class="caption"><strong>@${esc(p.username)}</strong>${esc(p.caption)}</p>`:''}<div class="cmt-box">${cmts?`<div class="cmt-list">${cmts}</div>`:''}<form class="cmt-form" onsubmit="addCmt(event,${p.id})"><input class="cmt-input" placeholder="कमेंट लिखें..." required maxlength="150"/><button type="submit" class="cmt-btn">Post</button></form></div></div></article>`;
+      }).join(''):'<p style="text-align:center;color:#6b7280;margin-top:40px">अभी कोई पोस्ट नहीं है।</p>';
     }
     window.likePost=id=>{posts=posts.map(p=>p.id===id?{...p,likes:p.isLiked?p.likes-1:p.likes+1,isLiked:!p.isLiked}:p);save();render()};
     window.delPost=id=>{posts=posts.filter(p=>p.id!==id);save();render()};
+    window.addCmt=(e,id)=>{e.preventDefault();const inp=e.target.querySelector('input'),txt=inp.value.trim();if(!txt)return;posts=posts.map(p=>p.id===id?{...p,comments:[...(p.comments||[]),{user:currentUser,text:txt}]}:p);save();render()};
     function reset(){imgData='';imgIn.value='';cap.value='';prev.src='';prev.classList.add('hidden');ph.classList.remove('hidden');pub.disabled=true;pub.textContent='Publish Globally';modal.classList.add('hidden')}
     document.getElementById('openModalBtn').onclick=()=>modal.classList.remove('hidden');
     document.getElementById('closeModalBtn').onclick=reset;
     imgIn.onchange=e=>{const f=e.target.files?.[0];if(!f)return;pub.disabled=true;pub.textContent='Processing...';const r=new FileReader();r.readAsDataURL(f);r.onload=ev=>{const i=new Image();i.src=ev.target.result;i.onload=()=>{const c=document.createElement('canvas'),sc=i.width>800?800/i.width:1;c.width=i.width*sc;c.height=i.height*sc;c.getContext('2d').drawImage(i,0,0,c.width,c.height);imgData=c.toDataURL('image/jpeg',.75);prev.src=imgData;prev.classList.remove('hidden');ph.classList.add('hidden');pub.disabled=false;pub.textContent='Publish Globally'}}};
-    document.getElementById('postForm').onsubmit=e=>{e.preventDefault();if(!imgData)return;posts.unshift({id:Date.now(),username:'guest_user',caption:cap.value.trim(),image:imgData,likes:0,isLiked:false});save();render();reset()};
+    document.getElementById('postForm').onsubmit=e=>{e.preventDefault();if(!imgData)return;posts.unshift({id:Date.now(),username:currentUser,caption:cap.value.trim(),image:imgData,likes:0,isLiked:false,comments:[]});save();render();reset()};
     if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-    render();
+    updateUserUI();render();
   </script>
 </body>
 </html>
