@@ -1,93 +1,215 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VibeGram</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#000;color:#fff;max-width:480px;margin:0 auto;min-height:100vh;border-x:1px solid #222;padding-bottom:70px}
-header{position:sticky;top:0;background:#000;border-bottom:1px solid #222;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:800;background:linear-gradient(45deg,#a855f7,#ec4899,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.badge{background:#18181b;border:1px solid #333;color:#fff;padding:5px 12px;border-radius:20px;font-size:12px}
-.stories{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid #222}
-.story{display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.ring{width:60px;height:60px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center}
-.av{width:54px;height:54px;border-radius:50%;background:#222;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px}
-.story span{font-size:11px;color:#aaa;margin-top:4px}
-.post{border-bottom:1px solid #222;padding-bottom:16px}
-.p-head{display:flex;align-items:center;gap:10px;padding:10px 14px}
-.p-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(45deg,#8b5cf6,#ec4899);display:flex;align-items:center;justify-content:center;font-weight:bold}
-.p-img{width:100%;max-height:450px;object-fit:cover;background:#111}
-.p-body{padding:12px 14px 0}
-.btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;margin-right:14px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
-.modal.open{display:flex}
-.m-box{background:#18181b;border:1px solid #333;border-radius:16px;width:100%;max-width:380px;padding:20px}
-.u-area{display:block;border:2px dashed #444;border-radius:12px;padding:24px;text-align:center;cursor:pointer;margin:12px 0;color:#aaa;font-size:14px}
-textarea{width:100%;background:#000;border:1px solid #333;border-radius:10px;padding:10px;color:#fff;margin-bottom:12px}
-.btn-p{width:100%;background:linear-gradient(45deg,#9333ea,#db2777);border:none;color:#fff;font-weight:bold;padding:12px;border-radius:10px}
-nav{position:fixed;bottom:0;width:100%;max-width:480px;background:#000;border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeGram</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <script src="https://tailwindcss.com"></script>
 </head>
-<body>
-<header><div class="logo">VibeGram</div><button class="badge" onclick="setU()" id="ub">@guest</button></header>
-<div class="stories">
-<div class="story" onclick="openM()"><div class="ring"><div class="av">+</div></div><span>Add Post</span></div>
-<div class="story"><div class="ring"><div class="av">V</div></div><span>vibe_hq</span></div>
-</div>
-<main id="feed"><p style="text-align:center;padding:50px;color:#777">Loading...</p></main>
-<div class="modal" id="mod"><div class="m-box">
-<div style="display:flex;justify-content:space-between"><h3>New Post</h3><button onclick="closeM()" style="background:none;border:none;color:#aaa;font-size:24px">&times;</button></div>
-<label class="u-area"><span id="fl">Select photo from gallery</span><input type="file" id="ii" accept="image/*" style="display:none" onchange="prevF()"></label>
-<img id="ip" style="display:none;width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px">
-<textarea id="ci" rows="2" placeholder="Write caption..."></textarea>
-<button class="btn-p" id="sb" onclick="pubP()">Publish Globally</button>
-</div></div>
-<nav><button class="btn" onclick="loadP()">⌂</button><button class="btn" onclick="openM()">⊕</button><button class="btn" onclick="setU()">☺</button></nav>
-<script>
-const p1='otbltswiiithgqiarvfm';
-const API='https://'+p1+'.supabase.co/rest/v1/posts';
-const KEY='sb_publishable_sEEUK2NfYTWSDLsl51cc_Q_zXaTJD-A';
-const HD={'apikey':KEY,'Content-Type':'application/json','Prefer':'return=minimal'};
-let u=localStorage.getItem('vu')||'';
-if(!u){u=prompt("Choose username:")||"user"+Math.floor(Math.random()*999);localStorage.setItem('vu',u)}
-document.getElementById('ub').innerText='@'+u;
-function setU(){let n=prompt("New username:",u);if(n){u=n;localStorage.setItem('vu',u);document.getElementById('ub').innerText='@'+u}}
-async function loadP(){
-let f=document.getElementById('feed');
-try{
-let r=await fetch(API+'?select=*&order=created_at.desc',{headers:{'apikey':KEY}});
-let d=await r.json();
-if(!Array.isArray(d)||!d.length){f.innerHTML='<p style="text-align:center;padding:50px;color:#777">No posts yet! Tap + to share first photo.</p>';return}
-f.innerHTML=d.map(p=>`<div class="post"><div class="p-head"><div class="p-av">${(p.username||'U')[0].toUpperCase()}</div><b>${p.username}</b></div><img src="${p.image_url}" class="p-img"><div class="p-body"><button class="btn" style="color:#ef4444" onclick="likeP(${p.id},${p.likes})">♥</button><div style="font-size:14px;font-weight:bold">${p.likes} likes</div><p style="font-size:14px;margin-top:4px"><b>${p.username}</b> ${p.caption||''}</p></div></div>`).join('');
-}catch(e){f.innerHTML='<p style="text-align:center;padding:50px;color:red">Error loading</p>'}
-}
-async function likeP(id,l){await fetch(API+'?id=eq.'+id,{method:'PATCH',headers:HD,body:JSON.stringify({likes:l+1})});loadP()}
-function openM(){document.getElementById('mod').classList.add('open')}
-function closeM(){document.getElementById('mod').classList.remove('open')}
-let img="";
-function prevF(){
-let f=document.getElementById('ii').files[0];if(!f)return;
-let r=new FileReader();r.onload=e=>{
-let i=new Image();i.onload=()=>{
-let c=document.createElement('canvas'),s=Math.min(500/i.width,1);
-c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
-img=c.toDataURL('image/jpeg',0.6);let p=document.getElementById('ip');p.src=img;p.style.display='block';document.getElementById('fl').innerText="Ready!";
-};i.src=e.target.result};r.readAsDataURL(f);
-}
-async function pubP(){
-if(!img)return alert("Select photo!");
-let b=document.getElementById('sb');b.innerText="Uploading...";b.disabled=true;
-let res=await fetch(API,{method:'POST',headers:HD,body:JSON.stringify({username:u,caption:document.getElementById('ci').value,image_url:img,likes:1})});
-if(!res.ok){let err=await res.text();alert("Upload Error: "+err);b.innerText="Publish Globally";b.disabled=false;return}
-img="";document.getElementById('ci').value="";document.getElementById('ip').style.display='none';document.getElementById('fl').innerText="Select photo from gallery";b.innerText="Publish Globally";b.disabled=false;closeM();loadP();
-}
-loadP();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js');}
-</script>
+<body class="min-h-screen bg-gray-950 text-white font-sans">
+
+  <header class="sticky top-0 z-10 bg-gray-900/90 backdrop-blur border-b border-gray-800 px-4 py-3 flex justify-between items-center max-w-md mx-auto">
+    <div class="flex items-center gap-2">
+      <h1 class="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">
+        VibeGram
+      </h1>
+      <span class="text-xs bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full">@guest</span>
+    </div>
+    <button id="openModalBtn" type="button" class="bg-purple-600 hover:bg-purple-700 text-sm font-medium px-3.5 py-1.5 rounded-full transition">
+      + Add Post
+    </button>
+  </header>
+
+  <main id="feedContainer" class="max-w-md mx-auto p-4 space-y-6 pb-20"></main>
+
+  <div id="postModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold">New Post</h3>
+        <button id="closeModalBtn" type="button" class="text-gray-400 hover:text-white text-2xl leading-none">×</button>
+      </div>
+
+      <form id="postForm" class="space-y-4">
+        <label class="block border-2 border-dashed border-gray-700 hover:border-purple-500 rounded-xl p-4 text-center cursor-pointer transition">
+          <div id="uploadPlaceholder" class="space-y-1">
+            <span class="block text-sm text-gray-300">📷 गैलरी से फोटो चुनें</span>
+            <span class="block text-xs text-gray-500">ऑटो-कंप्रेस सपोर्टेड (JPG, PNG)</span>
+          </div>
+          <img id="imagePreview" src="" alt="Preview" class="hidden max-h-48 mx-auto rounded-lg object-contain" />
+          <input id="imageInput" type="file" accept="image/*" class="hidden" />
+        </label>
+
+        <textarea id="captionInput" rows="2" maxlength="250" placeholder="इस फोटो के बारे में कुछ लिखें..." class="w-full bg-gray-800 border border-gray-700 rounded-xl p-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 resize-none"></textarea>
+
+        <button id="publishBtn" type="submit" disabled class="w-full bg-gradient-to-r from-purple-600 to-pink-600 disabled:opacity-40 py-2.5 rounded-xl font-semibold text-sm transition">
+          Publish Globally
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_POSTS = [
+      {
+        id: 1,
+        username: 'vibe_hq',
+        caption: 'Welcome to VibeGram! Share your best moments here. ✨',
+        image: 'image_f796015b.jpg',
+        likes: 12,
+        isLiked: false,
+      },
+    ];
+
+    let posts = [];
+    try {
+      const saved = localStorage.getItem('vibegram_html_posts');
+      posts = saved ? JSON.parse(saved) : DEFAULT_POSTS;
+    } catch (e) {
+      posts = DEFAULT_POSTS;
+    }
+
+    let compressedImageData = '';
+
+    const feedContainer = document.getElementById('feedContainer');
+    const postModal = document.getElementById('postModal');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const postForm = document.getElementById('postForm');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const captionInput = document.getElementById('captionInput');
+    const publishBtn = document.getElementById('publishBtn');
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (tag) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[tag]));
+    }
+
+    function savePosts() {
+      try {
+        localStorage.setItem('vibegram_html_posts', JSON.stringify(posts));
+      } catch (e) {
+        alert('मेमोरी फुल हो गई है! कृपया कुछ पुरानी पोस्ट डिलीट करें।');
+      }
+    }
+
+    function renderPosts() {
+      if (posts.length === 0) {
+        feedContainer.innerHTML = `<p class="text-center text-gray-500 mt-10">अभी कोई पोस्ट नहीं है। पहली पोस्ट डालें!</p>`;
+        return;
+      }
+
+      feedContainer.innerHTML = posts.map((post) => `
+        <article class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-lg">
+          <div class="p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center font-bold text-sm">
+                ${escapeHTML(post.username[0].toUpperCase())}
+              </div>
+              <span class="font-semibold text-sm">@${escapeHTML(post.username)}</span>
+            </div>
+            ${post.id !== 1 ? `<button type="button" onclick="deletePost(${post.id})" class="text-xs text-gray-500 hover:text-red-400 px-2 py-1">Delete</button>` : ''}
+          </div>
+          <img src="${post.image}" alt="Post" class="w-full max-h-96 object-cover bg-gray-800" />
+          <div class="p-3.5 space-y-2">
+            <button type="button" onclick="toggleLike(${post.id})" class="text-sm font-medium flex items-center gap-1.5 ${post.isLiked ? 'text-pink-500' : 'text-gray-400 hover:text-white'}">
+              <span>${post.isLiked ? '❤️' : '🤍'}</span>
+              <span>${post.likes} ${post.likes === 1 ? 'Like' : 'Likes'}</span>
+            </button>
+            ${post.caption ? `<p class="text-sm text-gray-300 break-words"><span class="font-semibold text-white mr-1.5">@${escapeHTML(post.username)}</span>${escapeHTML(post.caption)}</p>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.toggleLike = function (id) {
+      posts = posts.map((p) => p.id === id ? { ...p, likes: p.isLiked ? p.likes - 1 : p.likes + 1, isLiked: !p.isLiked } : p);
+      savePosts();
+      renderPosts();
+    };
+
+    window.deletePost = function (id) {
+      posts = posts.filter((p) => p.id !== id);
+      savePosts();
+      renderPosts();
+    };
+
+    function resetModal() {
+      compressedImageData = '';
+      imageInput.value = '';
+      captionInput.value = '';
+      imagePreview.src = '';
+      imagePreview.classList.add('hidden');
+      uploadPlaceholder.classList.remove('hidden');
+      publishBtn.disabled = true;
+      publishBtn.textContent = 'Publish Globally';
+      postModal.classList.add('hidden');
+    }
+
+    openModalBtn.addEventListener('click', () => postModal.classList.remove('hidden'));
+    closeModalBtn.addEventListener('click', resetModal);
+
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      publishBtn.disabled = true;
+      publishBtn.textContent = 'Processing...';
+
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = img.width > 800 ? 800 / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          compressedImageData = canvas.toDataURL('image/jpeg', 0.75);
+          imagePreview.src = compressedImageData;
+          imagePreview.classList.remove('hidden');
+          uploadPlaceholder.classList.add('hidden');
+          publishBtn.disabled = false;
+          publishBtn.textContent = 'Publish Globally';
+        };
+      };
+    });
+
+    postForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!compressedImageData) return;
+
+      posts.unshift({
+        id: Date.now(),
+        username: 'guest_user',
+        caption: captionInput.value.trim(),
+        image: compressedImageData,
+        likes: 0,
+        isLiked: false,
+      });
+
+      savePosts();
+      renderPosts();
+      resetModal();
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    renderPosts();
+  </script>
 </body>
-                                                                           </html>
+</html>
