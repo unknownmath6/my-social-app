@@ -48,19 +48,16 @@
 </head>
 <body>
   <header>
-    <div class="brand">
-      <h1 class="logo">VibeGram</h1>
-      <button id="userBtn" type="button" class="badge" title="नाम बदलें">@guest ✎</button>
-    </div>
+    <div class="brand"><h1 class="logo">VibeGram</h1><button id="userBtn" type="button" class="badge">@guest ✎</button></div>
     <button id="openModalBtn" type="button" class="btn-add">+ Add Post</button>
   </header>
-  <main id="feedContainer"></main>
+  <main id="feedContainer"><p style="text-align:center;color:#9ca3af;margin-top:40px">Connecting to Cloud...</p></main>
   <div id="postModal" class="modal hidden">
     <div class="modal-box">
       <div class="modal-head"><h3>New Post</h3><button id="closeModalBtn" type="button" class="btn-close">×</button></div>
       <form id="postForm" style="display:flex;flex-direction:column;gap:14px">
         <label class="upload-box">
-          <div id="uploadPlaceholder"><span style="font-size:14px;color:#d1d5db;display:block">📷 गैलरी से फोटो चुनें</span><span style="font-size:12px;color:#6b7280">ऑटो-कंप्रेस सपोर्टेड</span></div>
+          <div id="uploadPlaceholder"><span style="font-size:14px;color:#d1d5db;display:block">📷 गैलरी से फोटो चुनें</span><span style="font-size:12px;color:#6b7280">ग्लोबल क्लाउड अपलोड</span></div>
           <img id="imagePreview" src="" alt="Preview" class="preview-img hidden" />
           <input id="imageInput" type="file" accept="image/*" class="hidden" />
         </label>
@@ -69,33 +66,3 @@
       </form>
     </div>
   </div>
-  <script>
-    const DEFAULT_POSTS=[{id:1,username:'vibe_hq',caption:'Welcome to VibeGram! Share your best moments here. ✨',image:'image_f796015b.jpg',likes:12,isLiked:false,comments:[{user:'alex',text:'Awesome app! 🔥'}]}];
-    let currentUser=localStorage.getItem('vibegram_user')||'guest';
-    let posts=DEFAULT_POSTS;
-    try{const s=localStorage.getItem('vibegram_posts_v3');if(s)posts=JSON.parse(s)}catch(e){}
-    let imgData='';
-    const feed=document.getElementById('feedContainer'),modal=document.getElementById('postModal'),imgIn=document.getElementById('imageInput'),prev=document.getElementById('imagePreview'),ph=document.getElementById('uploadPlaceholder'),cap=document.getElementById('captionInput'),pub=document.getElementById('publishBtn'),userBtn=document.getElementById('userBtn');
-    const esc=s=>String(s).replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
-    const save=()=>{try{localStorage.setItem('vibegram_posts_v3',JSON.stringify(posts))}catch(e){alert('Storage full!')}};
-    function updateUserUI(){userBtn.textContent='@'+currentUser+' ✎'}
-    userBtn.onclick=()=>{const n=prompt('अपना नया यूजरनेम लिखें (बिना स्पेस):',currentUser);if(n&&n.trim()){currentUser=n.trim().replace(/\s+/g,'_').toLowerCase();localStorage.setItem('vibegram_user',currentUser);updateUserUI()}};
-    function render(){
-      feed.innerHTML=posts.length?posts.map(p=>{
-        const cmts=(p.comments||[]).map(c=>`<div class="cmt-item"><strong>@${esc(c.user)}</strong>${esc(c.text)}</div>`).join('');
-        return `<article class="card"><div class="card-head"><div class="user-info"><div class="avatar">${esc(p.username[0].toUpperCase())}</div><span class="username">@${esc(p.username)}</span></div>${p.id!==1?`<button type="button" onclick="delPost(${p.id})" class="btn-del">Delete</button>`:''}</div><img src="${p.image}" alt="Post" class="post-img"/><div class="card-body"><div class="actions"><button type="button" onclick="likePost(${p.id})" class="btn-like ${p.isLiked?'liked':''}"><span>${p.isLiked?'❤️':'🤍'}</span><span>${p.likes} Likes</span></button><span style="font-size:13px;color:#9ca3af">💬 ${(p.comments||[]).length} Comments</span></div>${p.caption?`<p class="caption"><strong>@${esc(p.username)}</strong>${esc(p.caption)}</p>`:''}<div class="cmt-box">${cmts?`<div class="cmt-list">${cmts}</div>`:''}<form class="cmt-form" onsubmit="addCmt(event,${p.id})"><input class="cmt-input" placeholder="कमेंट लिखें..." required maxlength="150"/><button type="submit" class="cmt-btn">Post</button></form></div></div></article>`;
-      }).join(''):'<p style="text-align:center;color:#6b7280;margin-top:40px">अभी कोई पोस्ट नहीं है।</p>';
-    }
-    window.likePost=id=>{posts=posts.map(p=>p.id===id?{...p,likes:p.isLiked?p.likes-1:p.likes+1,isLiked:!p.isLiked}:p);save();render()};
-    window.delPost=id=>{posts=posts.filter(p=>p.id!==id);save();render()};
-    window.addCmt=(e,id)=>{e.preventDefault();const inp=e.target.querySelector('input'),txt=inp.value.trim();if(!txt)return;posts=posts.map(p=>p.id===id?{...p,comments:[...(p.comments||[]),{user:currentUser,text:txt}]}:p);save();render()};
-    function reset(){imgData='';imgIn.value='';cap.value='';prev.src='';prev.classList.add('hidden');ph.classList.remove('hidden');pub.disabled=true;pub.textContent='Publish Globally';modal.classList.add('hidden')}
-    document.getElementById('openModalBtn').onclick=()=>modal.classList.remove('hidden');
-    document.getElementById('closeModalBtn').onclick=reset;
-    imgIn.onchange=e=>{const f=e.target.files?.[0];if(!f)return;pub.disabled=true;pub.textContent='Processing...';const r=new FileReader();r.readAsDataURL(f);r.onload=ev=>{const i=new Image();i.src=ev.target.result;i.onload=()=>{const c=document.createElement('canvas'),sc=i.width>800?800/i.width:1;c.width=i.width*sc;c.height=i.height*sc;c.getContext('2d').drawImage(i,0,0,c.width,c.height);imgData=c.toDataURL('image/jpeg',.75);prev.src=imgData;prev.classList.remove('hidden');ph.classList.add('hidden');pub.disabled=false;pub.textContent='Publish Globally'}}};
-    document.getElementById('postForm').onsubmit=e=>{e.preventDefault();if(!imgData)return;posts.unshift({id:Date.now(),username:currentUser,caption:cap.value.trim(),image:imgData,likes:0,isLiked:false,comments:[]});save();render();reset()};
-    if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-    updateUserUI();render();
-  </script>
-</body>
-</html>
